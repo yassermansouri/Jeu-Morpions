@@ -147,3 +147,7 @@ git branch -d ma-branche
 # Supprimer la branche distante si nécessaire
 git push origin --delete ma-branche
 
+<<<<<<< HEAD
+=======
+## today
+>>>>>>> main
