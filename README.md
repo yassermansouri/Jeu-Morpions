@@ -1,11 +1,9 @@
 # BDW-jeu de morpion avancé
 
-
+#rani de config-bd.toml fi gitignore beh mykhrjch fi git sema min tclonih der config t3k 
 ---
 
-## Config initiale (une seule fois)
-
-Si tu n’as pas encore cloné le projet sur ton PC :
+# hay lik etape lwla beh tclonih fel pc taek
 
 ```bash
 # Cloner le repo GitLab
@@ -21,7 +19,7 @@ git checkout main
 
 ---
 
-## Avant de commencer à coder
+## hdi kbel a chaque fois tbda tcodi
 
 Chaque fois que tu veux commencer à travailler sur le projet :
 
@@ -39,7 +37,7 @@ git pull origin main
 
 ---
 
-## Créer une nouvelle branche pour ta tâche
+## hna kifh dir branche jdida lel taches taek
 
 Chaque modification doit se faire sur une **nouvelle branche**, pas directement sur `main` :
 
@@ -147,7 +145,3 @@ git branch -d ma-branche
 # Supprimer la branche distante si nécessaire
 git push origin --delete ma-branche
 
-<<<<<<< HEAD
-=======
-## today
->>>>>>> main
