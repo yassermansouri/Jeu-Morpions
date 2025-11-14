@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morpion Game</title>
+  <link rel="stylesheet" href="./static/css/style.css">
+</head>
+<body>
+  
+<header>
+  <div class="logo-section">
+    <div class="logo">⚔️</div>
+    <h1>Morpion Avancé</h1>
+  </div>
+</header>
+
+
+<nav>
+  <ul>
+    <li><a href="/"> Accueil</a></li>
+  </ul>
+</nav>
+
+
+<main>
+  <section class="debut">
+    <h2>Bienvenue a la guerre  !</h2>
+    <p>Un jeu de morpion stratégique où vos pions s'affrontent dans des combats épiques. Attaquez, lancez des sorts et dominez la grille !</p>
+    <div class="bouton">
+      <button class="btn"> Démarrer une partie</button>
+    </div>
+  </section>
+
+  
+  <section class="statistiques">
+    <h2> Statistiques du jeu</h2>
+    
+    <div class="stats">
+      <!-- hdi nremplaciwha b les donnee reel  -->
+      <div class="stat-carte">
+        <h3> Base de données</h3>
+        <div>
+          <span class="stat-label">Morpions</span>
+          <span class="big-number">?</span>
+        </div>
+        <div>
+          <span class="stat-label">Équipes</span>
+          <span class="big-number">?</span>
+        </div>
+        <div>
+          <span class="stat-label">Parties jouées</span>
+          <span class="big-number">?</span>
+        </div>
+      </div>
+
+      <!-- hdi theni-->
+      <div class="stat-carte">
+        <h3> Top 3 Équipes</h3>
+        <ol class="pd">
+          <li>
+            <span>nom eq 1</span>
+            <span class="victoires">? vict</span>
+          </li>
+          <li>
+            <span>nom eq 2</span>
+            <span class="victoires">? victoires</span>
+          </li>
+          <li>
+            <span>nom eq 3</span>
+            <span class="victoires">? victoires</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- hdi theni -->
+      <div class="stat-carte">
+        <h3> Records de parties</h3>
+        <div class="record-item">
+          <div class="record-info">
+            <div class="record-label">Partie la plus rapide</div>
+            <div class="record-valeur">? min</div>
+          </div>
+        </div>
+        <div class="record-item">
+          <div class="record-info">
+            <div class="record-label">Partie la plus longue</div>
+            <div class="record-valeur">? min </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- hdi theni -->
+      <div class="stat-card">
+        <h3>ombre moyen de lignes de journalisation</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>*********</th>
+              <th>*********</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>********</td>
+              <td>********</td>
+            </tr>
+            <tr>
+              <td>********</td>
+              <td>********</td>
+            </tr>
+            <tr>
+              <td>********</td>
+              <td>********</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="regles">
+    <h2> Comment jouer ?</h2>
+    <p>
+      L'objectif du projet est de développer un jeu de morpions "avancé" (les morpions se tapent dessus !). 
+      Dans le jeu de morpion classique, il faut être le premier à aligner sur une grille une rangée de morpions 
+      (horizontalement, verticalement ou en diagonale). Dans cette version avancée, les règles sont étendues 
+      pour que les morpions soient "actifs" pendant la partie. Une équipe gagne quand elle aligne une rangée 
+      de morpions, ou quand tous les morpions adverses sont morts, ou quand l'adversaire ne peut plus faire d'action.
+    </p>
+    <br>
+    <p>
+      Les morpions ont 4 caractéristiques : points de vie, points d'attaque, points de mana et points de réussite. 
+      Chaque action (attaque ou sort) a une probabilité de réussite. Trois sorts sont disponibles : la boule de feu 
+      (3 dégâts), le sort de soin (2 PV) et le redoutable Armageddon qui détruit une case !
+    </p>
+  </section>
+</main>
+
+
+<footer>
+  <p>Projet pour BDW</p>
+  <p>&copy; 2025 - Morpion Avancé</p>
+</footer>
+
+</body>
+</html>
