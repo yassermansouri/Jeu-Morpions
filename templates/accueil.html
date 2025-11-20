@@ -42,15 +42,15 @@
         <h3> Base de données</h3>
         <div>
           <span class="stat-label">Morpions</span>
-          <span class="big-number">?</span>
+          <span class="big-number">{{ SESSION['nbr_inst_morpions'] }}</span>
         </div>
         <div>
           <span class="stat-label">Équipes</span>
-          <span class="big-number">?</span>
+          <span class="big-number">{{ SESSION['nbr_inst_equipes'] }}</span>
         </div>
         <div>
           <span class="stat-label">Parties jouées</span>
-          <span class="big-number">?</span>
+          <span class="big-number">{{ SESSION['nbr_inst_parties'] }}</span>
         </div>
       </div>
 
@@ -59,16 +59,16 @@
         <h3> Top 3 Équipes</h3>
         <ol class="pd">
           <li>
-            <span>nom eq 1</span>
-            <span class="victoires">? vict</span>
+            <span>{{ SESSION['eq1'] }}</span>
+            <span class="victoires">{{ SESSION['vect1'] }}</span>
           </li>
           <li>
-            <span>nom eq 2</span>
-            <span class="victoires">? victoires</span>
+            <span>{{ SESSION['eq2'] }}</span>
+            <span class="victoires">{{ SESSION['vect2'] }}</span>
           </li>
           <li>
-            <span>nom eq 3</span>
-            <span class="victoires">? victoires</span>
+            <span>{{ SESSION['eq3'] }}</span>
+            <span class="victoires">{{ SESSION['vect3'] }}</span>
           </li>
         </ol>
       </div>
@@ -79,40 +79,34 @@
         <div class="record-item">
           <div class="record-info">
             <div class="record-label">Partie la plus rapide</div>
-            <div class="record-valeur">? min</div>
+            <div class="record-valeur"> {{ SESSION['min'][0][0] }}min</div>
           </div>
         </div>
         <div class="record-item">
           <div class="record-info">
             <div class="record-label">Partie la plus longue</div>
-            <div class="record-valeur">? min </div>
+            <div class="record-valeur"> {{ SESSION['max'][0][0] }}min </div>
           </div>
         </div>
       </div>
 
       <!-- hdi theni -->
       <div class="stat-card">
-        <h3>ombre moyen de lignes de journalisation</h3>
+        <h3>Nombre moyen de lignes de journalisation</h3>
         <table>
           <thead>
             <tr>
-              <th>*********</th>
-              <th>*********</th>
+              <th>Moyenne de journal</th>
+              <th>Date</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>********</td>
-              <td>********</td>
-            </tr>
-            <tr>
-              <td>********</td>
-              <td>********</td>
-            </tr>
-            <tr>
-              <td>********</td>
-              <td>********</td>
-            </tr>
+            {% for instance in REQUEST_VARS['moy_journal'] %}
+              <tr>
+                <td>{{ instance[0] }}</td>
+                <td>({{instance[1] }}/{{instance[2]}})</td>
+              </tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>
