@@ -79,13 +79,13 @@
         <div class="record-item">
           <div class="record-info">
             <div class="record-label">Partie la plus rapide</div>
-            <div class="record-valeur"> {{ SESSION['min'][0][0] }}min</div>
+            <div class="record-valeur"> {{ SESSION['min'] }}min</div>
           </div>
         </div>
         <div class="record-item">
           <div class="record-info">
             <div class="record-label">Partie la plus longue</div>
-            <div class="record-valeur"> {{ SESSION['max'][0][0] }}min </div>
+            <div class="record-valeur"> {{ SESSION['max'] }}min </div>
           </div>
         </div>
       </div>
@@ -103,7 +103,7 @@
           <tbody>
             {% for instance in REQUEST_VARS['moy_journal'] %}
               <tr>
-                <td>{{ instance[0] }}</td>
+                <td>{{ instance[0] | round(2) }}</td>
                 <td>({{instance[1] }}/{{instance[2]}})</td>
               </tr>
             {% endfor %}

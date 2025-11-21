@@ -52,10 +52,14 @@ def victoire(connexion, nom_table):
 
 def min_max_temps (connexion, nom_table):
     query1 = sql.SQL("SELECT MIN(EXTRACT(EPOCH FROM (date_fin - date_debut)) / 60) FROM {table}").format(table=sql.Identifier(nom_table))
-    min = execute_select_query(connexion, query1)
+    min = execute_select_query(connexion, query1)[0][0]
     query2 = sql.SQL("SELECT MAX(EXTRACT(EPOCH FROM (date_fin - date_debut)) / 60) FROM {table}").format(table=sql.Identifier(nom_table))
-    max = execute_select_query(connexion, query2)
-    return (min, max)
+    max = execute_select_query(connexion, query2)[0][0]
+
+    min = float(f"{min:.2f}")
+    max = float(f"{max:.2f}")
+    return (min,max)
+
 
 def moyenne_journal (connexion, nom_table):
     query= sql.SQL("SELECT AVG(nb) AS moyenne_lignes, mois, annee FROM (SELECT id_partie, COUNT(id_journal) AS nb, EXTRACT(YEAR FROM date_action) AS annee, EXTRACT(MONTH FROM date_action) AS mois FROM {table} GROUP BY id_partie, annee, mois) t GROUP BY annee, mois ORDER BY annee, mois;").format(table=sql.Identifier(nom_table))
