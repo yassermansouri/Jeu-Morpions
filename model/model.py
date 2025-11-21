@@ -64,3 +64,7 @@ def min_max_temps (connexion, nom_table):
 def moyenne_journal (connexion, nom_table):
     query= sql.SQL("SELECT AVG(nb) AS moyenne_lignes, mois, annee FROM (SELECT id_partie, COUNT(id_journal) AS nb, EXTRACT(YEAR FROM date_action) AS annee, EXTRACT(MONTH FROM date_action) AS mois FROM {table} GROUP BY id_partie, annee, mois) t GROUP BY annee, mois ORDER BY annee, mois;").format(table=sql.Identifier(nom_table))
     return execute_select_query(connexion, query)
+
+def creer_equipe(connexion, nom_table, params=[]):
+    query=query = sql.SQL('').format(table=sql.Identifier(nom_table))
+    execute_other_query(connexion, query, params)
