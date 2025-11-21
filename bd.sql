@@ -10,7 +10,7 @@ CREATE TABLE morpion(
 );
 
 CREATE TABLE equipe(
-   id_equipe VARCHAR(50),
+   id_equipe INT,
    nom_eq VARCHAR(50),
    couleur VARCHAR(50),
    data_creation timestamp,
@@ -47,20 +47,21 @@ CREATE TABLE journal(
 
 CREATE TABLE compose(
    id_morpion INT,
-   id_equipe VARCHAR(50),
+   id_equipe INT,
    PRIMARY KEY(id_morpion, id_equipe),
    FOREIGN KEY(id_morpion) REFERENCES morpion(id_morpion),
    FOREIGN KEY(id_equipe) REFERENCES equipe(id_equipe)
 );
 
 CREATE TABLE oppose(
-   id_equipe VARCHAR(50),
+   id_equipe INT,
    id_partie INT,
    num_eq INT,
    PRIMARY KEY(id_equipe, id_partie),
    FOREIGN KEY(id_equipe) REFERENCES equipe(id_equipe),
    FOREIGN KEY(id_partie) REFERENCES partie(id_partie)
 );
+
 
 
 
@@ -72,3 +73,4 @@ partie = (id_partie INT, date_debut DATETIME, date_fin DATETIME, id_eq_gagnante 
 journal = (id_journal INT, date_action DATETIME, action VARCHAR(50), #id_partie);
 compose = (#id_morpion, #id_equipe);
 oppose = (#id_equipe, #id_partie, num_eq INT);
+
