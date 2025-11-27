@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block main_content %}
+
+<t1>Créer une équipe</t1>
+
+
+     <div class="card">
+            <h2>➕ Créer une Nouvelle Équipe</h2>
+            
+            {% if message %}
+            <div class="message {{ message.type }}">
+                {{ message.text }}
+            </div>
+            {% endif %}
+            
+            <form method="POST" action="/equipes/creer">
+                <div class="form-group">
+                    <label for="nom">Nom de l'équipe *</label>
+                    <input type="text" id="nom" name="nom" placeholder="Ex: Les Dragons" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="couleur">Couleur de l'équipe *</label>
+                    <input type="color" id="couleur" name="couleur" value="#3498db" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sélectionner vos morpions (6 à 8) *</label>
+                    <p class="selection-info">Cliquez sur les morpions pour les sélectionner</p>
+                    
+                    <div class="morpions-grid">
+                        {% for morpion in morpions %}
+                        <div class="morpion-card">
+                            <input type="checkbox" 
+                                   id="morpion_{{ morpion.id }}" 
+                                   name="morpions" 
+                                   value="{{ morpion.id }}"
+                                   class="morpion-checkbox">
+                            <label for="morpion_{{ morpion.id }}" class="morpion-label">
+                                <div class="morpion-image">
+                                    <img src="{{ url_for('static', filename='images/' + morpion.image) }}" 
+                                         alt="{{ morpion.nom }}">
+                                </div>
+                                <div class="morpion-name">{{ morpion.nom }}</div>
+                                <div class="morpion-stats">
+                                    ❤️ {{ morpion.vie }} | ⚔️ {{ morpion.attaque }}<br>
+                                    ✨ {{ morpion.mana }} | 🎯 {{ morpion.reussite }}
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        ✅ Créer l'équipe
+                    </button>
+                    <a href="/equipes" class="btn btn-secondary">
+                        ❌ Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    
+
+{% endblock %}
