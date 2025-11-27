@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block main_content %}
+
+
+
+
+      <!-- PANEL DROIT -->
+      <div class="right-panel">
+        <h2 class="carousel-title">equipes </h2>
+
+        <div class="carousel-wrapper">
+          <div class="carousel">
+            {% for equipe in SESSION['equipe'] %}
+            <div class="card">
+
+              <div class="stats">
+                
+                  
+
+                    <div class="name">{{ equipe[1] }}</div>
+                   
+                
+                    
+
+             <button class="btn btn-primary" type="submit">supprimer</button>
+            </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    
+
+
+
+{% endblock %}
