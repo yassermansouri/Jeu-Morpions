@@ -8,3 +8,10 @@ template = "templates/accueil.html"
 url ="creer_equipe"
 controleur = "controleurs/creer_equipe.py"
 template = "templates/creer_equipe.html"
+
+
+
+[[routes]]
+url ="gerer"
+controleur = "controleurs/gerer.py"
+template = "templates/gerer.html"

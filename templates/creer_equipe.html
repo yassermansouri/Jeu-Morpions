@@ -2,7 +2,102 @@
 
 {% block main_content %}
 
-<t1>Créer une équipe</t1>
+
+
+  <h1 class="page-title">Créer une Nouvelle Équipe</h1>
+
+  <form method="POST" action="{{ url_for('creer_equipe') }}">
+    <div class="main-container">
+
+      <!-- PANEL GAUCHE -->
+      <div class="left-panel">
+        <h2 class="panel-title">Informations de l'Équipe</h2>
+
+        <!-- Nom -->
+        <div class="form-group">
+          <label for="nom_equipe">Nom de l'équipe :</label>
+          <input type="text" id="nom_equipe" name="nom_equipe" required
+                 placeholder="Entrez le nom de votre équipe" maxlength="50">
+        </div>
+
+        <!-- Couleur -->
+        <div class="form-group">
+          <label for="couleur_equipe">Couleur de l'équipe :</label>
+          <select id="couleur_equipe" name="couleur_equipe" required>
+            <option value="Rouge">Rouge</option>
+            <option value="Vert">Vert</option>
+            <option value="Bleu">Bleu</option>
+            <option value="Jaune">Jaune</option>
+            <option value="Magenta">Magenta</option>
+            <option value="#Cyan">Cyan</option>
+            <option value="#Orange">Orange</option>
+            <option value="Violet">Violet</option>
+            <option value="Vert Foncé">Vert Foncé</option>
+            <option value="Bleu Marine">Bleu Marine</option>
+            <option value="Rose">Rose</option>
+            <option value="Marron">Marron</option>
+            <option value="Gris">Gris</option>
+            <option value="Blanc">Blanc</option>
+            <option value="Noir">Noir</option>
+            <option value="Or">Or</option>
+            <option value="Argent">Argent</option>
+            <option value="Rouge Foncé">Rouge Foncé</option>
+            <option value="Bleu Clair">Bleu Clair</option>
+            <option value="Turquoise">Turquoise</option>
+          </select>
+        </div>
+
+        <div class="selection-info">
+          <p>Sélectionnez entre 6 et 8 morpions.</p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-submit">✓ Créer l'Équipe</button>
+        </div>
+      </div>
+
+
+      <!-- PANEL DROIT -->
+      <div class="right-panel">
+        <h2 class="carousel-title">Choisissez vos Morpions </h2>
+
+        <div class="carousel-wrapper">
+          <div class="carousel">
+            {% for morpion in SESSION['morpions'] %}
+            <div class="card">
+
+              <div class="stats">
+                
+                    <p class="stat-row"><span class="stat-label"> Vie:</span><span class="stat-value">{{ morpion[3] }}</span></p>
+                    <p class="stat-row"><span class="stat-label"> Attaque:</span><span class="stat-value">{{ morpion[4] }}</span></p>
+                
+
+                    <div class="name">{{ morpion[1] }}</div>
+                    <div class="avatar">
+                        <img src="../static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}">
+                    </div>
+               
+                
+                    <p class="stat-row"><span class="stat-label"> Mana:</span><span class="stat-value">{{ morpion[5] }}</span></p>
+                    <p class="stat-row"><span class="stat-label"> Réussite:</span><span class="stat-value">{{ morpion[6] }}</span></p>
+               
+
+              <label class="btn-select">
+                <input type="checkbox" name="{{ morpion[1] }}" value="{{ morpion[0] }}">
+                Sélectionner
+              </label>
+            </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="navigation-hint">
+          ← Faites défiler horizontalement pour voir tous les morpions →
+        </div>
+      </div>
+    </div>
+  </form>
 
 
      
