@@ -1,29 +1,7 @@
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Morpion Game</title>
-  <link rel="stylesheet" href="./static/css/style.css">
-</head>
-<body>
-  
-<header>
-  <div class="logo-section">
-    <div class="logo">⚔️</div>
-    <h1>Morpion Avancé</h1>
-  </div>
-</header>
+{% extends "templates/base.html" %}
 
+{% block main_content %}
 
-<nav>
-  <ul>
-    <li><a href="/"> Accueil</a></li>
-  </ul>
-</nav>
-
-
-<main>
   <section class="debut">
     <h2>Bienvenue a la guerre  !</h2>
     <p>Un jeu de morpion stratégique où vos pions s'affrontent dans des combats épiques. Attaquez, lancez des sorts et dominez la grille !</p>
@@ -130,13 +108,6 @@
       (3 dégâts), le sort de soin (2 PV) et le redoutable Armageddon qui détruit une case !
     </p>
   </section>
-</main>
 
+{% endblock %}
 
-<footer>
-  <p>Projet pour BDW</p>
-  <p>&copy; 2025 - Morpion Avancé</p>
-</footer>
-
-</body>
-</html>
