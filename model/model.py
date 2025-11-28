@@ -82,3 +82,26 @@ def creer_equipe(connexion, nom_equipe, couleur, morpions_choisis):
         return "Equipe créée avec succés!"
     else :
         return "L'équipe n'a pas été créée :("
+
+
+def supprimer_equipe(connexion, id_equipe):
+    try:
+        id_equipe = int(id_equipe)
+    except (TypeError, ValueError):
+        return "ID d'équipe invalide"
+    query_oppose = sql.SQL('DELETE FROM oppose WHERE id_equipe = %s;')
+    rc = execute_other_query(connexion, query_oppose, [id_equipe])
+    if rc is None:
+        return "Erreur lors de la suppression (dépendances dans 'oppose')."
+
+    query_compose = sql.SQL('DELETE FROM compose WHERE id_equipe = %s;')
+    rc = execute_other_query(connexion, query_compose, [id_equipe])
+    if rc is None:
+        return "Erreur lors de la suppression (dépendances dans 'compose')."
+
+    query_equipe = sql.SQL('DELETE FROM equipe WHERE id_equipe = %s;')
+    rc = execute_other_query(connexion, query_equipe, [id_equipe])
+    if rc is None:
+        return "Erreur lors de la suppression de l'équipe."
+
+    return "Equipe supprimée avec succès!"

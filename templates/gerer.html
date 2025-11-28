@@ -6,30 +6,30 @@
 
       <!-- PANEL DROIT -->
       <div class="right-panel">
-        <h2 class="carousel-title">equipes </h2>
+        <h2 class="carousel-title"> gerer les equipes</h2>
+
+          {% if SESSION.get('message') %}
+            <p>{{ SESSION['message'] }}</p>
+          {% endif %}
 
         <div class="carousel-wrapper">
           <div class="carousel">
             {% for equipe in SESSION['equipe'] %}
+            <form method="post" >
             <div class="card">
 
               <div class="stats">
-                
-                  
 
                     <div class="name">{{ equipe[1] }}</div>
-                   
-                
-                    
-
-             <button class="btn btn-primary" type="submit">supprimer</button>
+             <button class="btn-select" type="submit" name="equipe_cliquer" value="{{ equipe[0] }}">supprimer</button>
             </div>
             </div>
+            </form>
             {% endfor %}
           </div>
         </div>
       </div>
-    
+
 
 
 
