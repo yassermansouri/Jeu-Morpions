@@ -11,24 +11,21 @@
                 <!-- PANEL GAUCHE -->
                 <div class="left-panel">
                     <h2 class="panel-title">Choisir équipe 1</h2>
-                    {% if SESSION.get('message') %}
-                        <p>{{ SESSION['message'] }}</p>
-                    {% endif %}
-
-                    <!-- Nom -->
-                    <div class="form-group">
-                        <label for="nom_equipe">Nom de l'équipe :</label>
-                        <input type="text" id="nom_equipe" name="nom_equipe" required
-                                placeholder="Entrez le nom de votre équipe" maxlength="50">
+                     <!-- Nom -->
+                    <div class="right-panel" style="min-height: 200px">
+                    <div class="carousel-wrapper-config">
+                        <div class="carousel">
+                            {% for equipe in SESSION['equipe'] %}
+                                <div class="card" style="min-height: 80px">
+                                    <div class="stats">
+                                        <input type="radio" name="equipes1" id="{{ equipe[0] }}" value="{{ equipe[0] }}">
+                                        <label for="{{ equipe[0] }}">{{ equipe[1] }}</label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
                     </div>
-
-                    <!-- Couleur -->
-                    <div class="form-group">
-                        <label for="couleur_equipe">Couleur de l'équipe :</label>
-                        <select id="couleur_equipe" name="couleur_equipe" required>
-                            <option value="Rouge">Rouge</option>
-                        </select>
-                    </div>
+                </div>
                 </div>
             </div>
 
@@ -41,51 +38,45 @@
                     {% endif %}
 
                     <!-- Nom -->
-                    <div class="form-group">
-                        <label for="nom_equipe">Nom de l'équipe :</label>
-                        <input type="text" id="nom_equipe" name="nom_equipe" required
-                                placeholder="Entrez le nom de votre équipe" maxlength="50">
-                    </div>
-
-                    <!-- Couleur -->
-                    <div class="form-group">
-                        <label for="couleur_equipe">Couleur de l'équipe :</label>
-                        <select id="couleur_equipe" name="couleur_equipe" required>
-                            <option value="Rouge">Rouge</option>
+                     <div class="form-group">
+                        <label for="taille">Taille de la Grille :</label>
+                        <select id="taille" name="taille" required>
+                            <option value="3x3">3x3</option>
+                            <option value="4x4">4x4</option>
                         </select>
                     </div>
-                    <div class="selection-info">
-                    <p>Sélectionnez entre 6 et 8 morpions.</p>
+                    <div class="form-group">
+                        <label for="nom_equipe">Max Tours :</label>
+                        <input type="number" id="max_tours" name="max_tours" required placeholder="le nombre maximum de tours" maxlength="50">
                     </div>
 
                     <div class="form-actions">
                     <button type="submit" name="btn-submit" class="btn-submit"> Démarrer </button>
+                    </div><br>
+                    <div class="form-actions">
+                    <button type="button" name="btn-submit" class="btn-submit" style="opacity: 50%"> Premier coup </button>
                     </div>
                 </div>
             </div>
 
             <div class="main-container-config">
-                <!-- PANEL GAUCHE -->
                 <div class="left-panel">
-                    <h2 class="panel-title">Choisir équipe 2</h2>
-                    {% if SESSION.get('message') %}
-                        <p>{{ SESSION['message'] }}</p>
-                    {% endif %}
-
-                    <!-- Nom -->
-                    <div class="form-group">
-                        <label for="nom_equipe">Nom de l'équipe :</label>
-                        <input type="text" id="nom_equipe" name="nom_equipe" required
-                                placeholder="Entrez le nom de votre équipe" maxlength="50">
+                    <h2 class="panel-title">Choisir équipe 1</h2>
+                     <!-- Nom -->
+                    <div class="right-panel" style="min-height: 200px">
+                    <div class="carousel-wrapper-config">
+                        <div class="carousel">
+                            {% for equipe in SESSION['equipe'] %}
+                                <div class="card" style="min-height: 80px">
+                                    <div class="stats">
+                                        <input type="radio" name="equipes2" id="{{ equipe[0] }}" value="{{ equipe[0] }}">
+                                        <label for="{{ equipe[0] }}">{{ equipe[1] }}</label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
                     </div>
-
-                    <!-- Couleur -->
-                    <div class="form-group">
-                        <label for="couleur_equipe">Couleur de l'équipe :</label>
-                        <select id="couleur_equipe" name="couleur_equipe" required>
-                            <option value="Rouge">Rouge</option>
-                        </select>
-                    </div>
+                </div>
                 </div>
             </div>
         </div>
