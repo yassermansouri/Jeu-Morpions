@@ -21,3 +21,8 @@ template = "templates/gerer.html"
 url ="config"
 controleur = "controleurs/config.py"
 template = "templates/config.html"
+
+[[routes]]
+url ="tour"
+controleur = "controleurs/tour.py"
+template = "templates/tour.html"

@@ -4,31 +4,33 @@
 
 
 
-      <!-- PANEL DROIT -->
-      <div class="right-panel">
-        <h2 class="carousel-title"> gerer les equipes</h2>
+   <div class="team-panel">
+    <h2 class="team-title">Gérer les équipes</h2>
 
-          {% if SESSION.get('message') %}
-            <p>{{ SESSION['message'] }}</p>
-          {% endif %}
-
-        <div class="carousel-wrapper">
-          <div class="carousel">
+    <div class="team-carousel-wrapper">
+        <div class="team-carousel">
             {% for equipe in SESSION['equipe'] %}
-            <form method="post" >
-            <div class="card">
+            <form method="post" class="team-card-form">
+                <div class="team-card">
 
-              <div class="stats">
+                    <div class="team-stats">
+                        <div class="team-name">{{ equipe[1] }}</div>
 
-                    <div class="name">{{ equipe[1] }}</div>
-             <button class="btn-select" type="submit" name="equipe_cliquer" value="{{ equipe[0] }}">supprimer</button>
-            </div>
-            </div>
+                        <button class="team-btn-delete"
+                                type="submit"
+                                name="equipe_cliquer"
+                                value="{{ equipe[0] }}">
+                            Supprimer
+                        </button>
+                    </div>
+
+                </div>
             </form>
             {% endfor %}
-          </div>
         </div>
-      </div>
+    </div>
+</div>
+
 
 
 
