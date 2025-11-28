@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block main_content %}
+
+<h1 class="page-title">Configurer la partie normale</h1>
+
+<div id="page-config">
+    <form method="post">
+        <div id="trois-forms">
+            <div class="main-container-config">
+                <!-- PANEL GAUCHE -->
+                <div class="left-panel">
+                    <h2 class="panel-title">Choisir équipe 1</h2>
+                    {% if SESSION.get('message') %}
+                        <p>{{ SESSION['message'] }}</p>
+                    {% endif %}
+
+                    <!-- Nom -->
+                    <div class="form-group">
+                        <label for="nom_equipe">Nom de l'équipe :</label>
+                        <input type="text" id="nom_equipe" name="nom_equipe" required
+                                placeholder="Entrez le nom de votre équipe" maxlength="50">
+                    </div>
+
+                    <!-- Couleur -->
+                    <div class="form-group">
+                        <label for="couleur_equipe">Couleur de l'équipe :</label>
+                        <select id="couleur_equipe" name="couleur_equipe" required>
+                            <option value="Rouge">Rouge</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-container-config">
+            <!-- PANEL GAUCHE -->
+                <div class="left-panel">
+                    <h2 class="panel-title">Configurer la partie:</h2>
+                    {% if SESSION.get('message') %}
+                        <p>{{ SESSION['message'] }}</p>
+                    {% endif %}
+
+                    <!-- Nom -->
+                    <div class="form-group">
+                        <label for="nom_equipe">Nom de l'équipe :</label>
+                        <input type="text" id="nom_equipe" name="nom_equipe" required
+                                placeholder="Entrez le nom de votre équipe" maxlength="50">
+                    </div>
+
+                    <!-- Couleur -->
+                    <div class="form-group">
+                        <label for="couleur_equipe">Couleur de l'équipe :</label>
+                        <select id="couleur_equipe" name="couleur_equipe" required>
+                            <option value="Rouge">Rouge</option>
+                        </select>
+                    </div>
+                    <div class="selection-info">
+                    <p>Sélectionnez entre 6 et 8 morpions.</p>
+                    </div>
+
+                    <div class="form-actions">
+                    <button type="submit" name="btn-submit" class="btn-submit"> Démarrer </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-container-config">
+                <!-- PANEL GAUCHE -->
+                <div class="left-panel">
+                    <h2 class="panel-title">Choisir équipe 2</h2>
+                    {% if SESSION.get('message') %}
+                        <p>{{ SESSION['message'] }}</p>
+                    {% endif %}
+
+                    <!-- Nom -->
+                    <div class="form-group">
+                        <label for="nom_equipe">Nom de l'équipe :</label>
+                        <input type="text" id="nom_equipe" name="nom_equipe" required
+                                placeholder="Entrez le nom de votre équipe" maxlength="50">
+                    </div>
+
+                    <!-- Couleur -->
+                    <div class="form-group">
+                        <label for="couleur_equipe">Couleur de l'équipe :</label>
+                        <select id="couleur_equipe" name="couleur_equipe" required>
+                            <option value="Rouge">Rouge</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        </div>
+  </form>
+</div>
+
+{% endblock %}

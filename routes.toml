@@ -15,3 +15,9 @@ template = "templates/creer_equipe.html"
 url ="gerer"
 controleur = "controleurs/gerer.py"
 template = "templates/gerer.html"
+
+
+[[routes]]
+url ="config"
+controleur = "controleurs/config.py"
+template = "templates/config.html"
