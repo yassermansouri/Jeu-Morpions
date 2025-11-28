@@ -6,12 +6,15 @@
 
   <h1 class="page-title">Créer une Nouvelle Équipe</h1>
 
-  <form method="POST" action="{{ url_for('creer_equipe') }}">
+  <form method="post">
     <div class="main-container">
 
       <!-- PANEL GAUCHE -->
       <div class="left-panel">
         <h2 class="panel-title">Informations de l'Équipe</h2>
+          {% if SESSION.get('message') %}
+            <p>{{ SESSION['message'] }}</p>
+          {% endif %}
 
         <!-- Nom -->
         <div class="form-group">
@@ -52,7 +55,7 @@
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn-submit">✓ Créer l'Équipe</button>
+          <button type="submit" name="btn-submit" class="btn-submit">✓ Créer l'Équipe</button>
         </div>
       </div>
 
@@ -83,7 +86,7 @@
                
 
               <label class="btn-select">
-                <input type="checkbox" name="{{ morpion[1] }}" value="{{ morpion[0] }}">
+                <input type="checkbox" name="morpions_choisis" value="{{ morpion[0] }}">
                 Sélectionner
               </label>
             </div>
@@ -98,7 +101,6 @@
       </div>
     </div>
   </form>
-
 
      
 

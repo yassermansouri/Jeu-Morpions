@@ -65,6 +65,20 @@ def moyenne_journal (connexion, nom_table):
     query= sql.SQL("SELECT AVG(nb) AS moyenne_lignes, mois, annee FROM (SELECT id_partie, COUNT(id_journal) AS nb, EXTRACT(YEAR FROM date_action) AS annee, EXTRACT(MONTH FROM date_action) AS mois FROM {table} GROUP BY id_partie, annee, mois) t GROUP BY annee, mois ORDER BY annee, mois;").format(table=sql.Identifier(nom_table))
     return execute_select_query(connexion, query)
 
-def creer_equipe(connexion, nom_table, params=[]):
-    query=query = sql.SQL('').format(table=sql.Identifier(nom_table))
-    execute_other_query(connexion, query, params)
+def creer_equipe(connexion, nom_equipe, couleur, morpions_choisis):
+    derniere_equipe = get_instances(connexion, 'equipe')
+    derniere_length = len(derniere_equipe)
+    id_equipe = derniere_equipe[derniere_length-1][0] + 1 if derniere_equipe else 1
+    date = datetime.now()
+
+    nbr = len(morpions_choisis)
+    if nbr >= 6 and nbr <= 8:
+        query2 = sql.SQL('INSERT INTO equipe VALUES (%s, %s, %s, %s, %s);')
+        execute_other_query(connexion, query2, [id_equipe, nom_equipe, couleur, date, nbr])
+        for morpion in morpions_choisis:
+            id_m = int(morpion[0])
+            query1 = sql.SQL('INSERT INTO compose (id_morpion, id_equipe) VALUES (%s, %s);')
+            execute_other_query(connexion, query1, [id_m, id_equipe])
+        return "Equipe créée avec succés!"
+    else :
+        return "L'équipe n'a pas été créée :("
