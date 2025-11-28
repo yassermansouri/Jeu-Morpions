@@ -1,0 +1,332 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.logo {
+    font-size: 2rem;
+}
+
+h1 {
+    color: #333;
+    font-size: 1.8rem;
+}
+
+nav {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 1rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: #764ba2;
+}
+
+main {
+    flex: 1;
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+    width: 100%;
+}
+
+.game-info {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.info-item {
+    font-size: 1.1rem;
+}
+
+.info-item strong {
+    color: #667eea;
+}
+
+.current-turn {
+    text-align: center;
+    background: #667eea;
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+}
+
+.game-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.team-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.team-section h2 {
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid;
+}
+
+.team-section.team1 h2 {
+    color: #3498db;
+    border-color: #3498db;
+}
+
+.team-section.team2 h2 {
+    color: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.morpion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.morpion-card {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.morpion-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.morpion-card.selected {
+    border-color: #667eea;
+    background: #f0f4ff;
+}
+
+.morpion-card.team1.selected {
+    border-color: #3498db;
+    background: #e3f2fd;
+}
+
+.morpion-card.team2.selected {
+    border-color: #e74c3c;
+    background: #ffebee;
+}
+
+.morpion-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.morpion-icon {
+    width: 40px;
+    height: 40px;
+    background: #ddd;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.morpion-name {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.morpion-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.stat {
+    display: flex;
+    justify-content: space-between;
+}
+
+.stat-label {
+    font-weight: 600;
+}
+
+.grid-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.grid-section h2 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.game-grid {
+    display: grid;
+    gap: 10px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.game-grid.grid-3x3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.game-grid.grid-4x4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.grid-cell {
+    aspect-ratio: 1;
+    border: 3px solid #667eea;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: white;
+    font-size: 2rem;
+    position: relative;
+}
+
+.grid-cell:hover {
+    background: #f0f4ff;
+    transform: scale(1.05);
+}
+
+.grid-cell.occupied {
+    cursor: not-allowed;
+}
+
+.grid-cell.team1 {
+    background: #e3f2fd;
+    border-color: #3498db;
+}
+
+.grid-cell.team2 {
+    background: #ffebee;
+    border-color: #e74c3c;
+}
+
+.cell-morpion {
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.cell-morpion-name {
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+}
+
+.action-buttons {
+    margin-top: 2rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.btn {
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.btn-secondary {
+    background: #95a5a6;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #7f8c8d;
+}
+
+.message {
+    text-align: center;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+}
+
+.message.info {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.message.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+

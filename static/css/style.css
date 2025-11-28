@@ -298,7 +298,7 @@ footer p {
 
 .main-container-config {
   display: grid;
-  grid-template-columns: 400px 1fr;
+  grid-template-columns: 360px 1fr;
   gap: 30px;
   width: 25%;
   margin: 0 auto;
@@ -581,4 +581,74 @@ input[type="checkbox"]:checked + .btn-select::after {
 #trois-forms{
   display: flex;
   flex-direction: row;
+}
+
+/* NAMESPACE: team */
+
+.team-panel {
+    width: 100%;
+    padding: 20px;
+    background: #f8f8f8;
+}
+
+.team-title {
+    text-align: center;
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.team-message {
+    text-align: center;
+    background: #e0ffe0;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+/* Carousel container */
+.team-carousel-wrapper {
+    overflow-x: auto;
+    padding: 10px 0;
+}
+
+.team-carousel {
+    display: flex;
+    gap: 20px;
+}
+
+/* Card */
+.team-card {
+    width: 220px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 7px rgba(0,0,0,0.15);
+    transition: 0.2s;
+}
+
+.team-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.team-name {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Delete button */
+.team-btn-delete {
+    background: #ff5c5c;
+    color: white;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.team-btn-delete:hover {
+    background: #ff1f1f;
 }
