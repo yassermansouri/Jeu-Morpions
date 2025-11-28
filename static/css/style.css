@@ -298,7 +298,7 @@ footer p {
 
 .main-container-config {
   display: grid;
-  grid-template-columns: 400px 1fr;
+  grid-template-columns: 360px 1fr;
   gap: 30px;
   width: 25%;
   margin: 0 auto;
@@ -340,6 +340,7 @@ footer p {
 }
 
 .form-group input[type="text"],
+.form-group input[type="number"],
 .form-group select {
   width: 100%;
   padding: 12px;
@@ -441,6 +442,13 @@ footer p {
 
 .carousel-wrapper {
   max-height: 650px;     /* Hauteur du panel */
+  overflow-y: auto;       /* Scroll VERTICAL */
+  overflow-x: hidden;
+  padding-right: 10px;
+}
+
+.carousel-wrapper-config {
+  max-height: 230px;     /* Hauteur du panel */
   overflow-y: auto;       /* Scroll VERTICAL */
   overflow-x: hidden;
   padding-right: 10px;
