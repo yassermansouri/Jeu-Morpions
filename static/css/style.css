@@ -296,6 +296,15 @@ footer p {
   align-items: start;
 }
 
+.main-container-config {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 30px;
+  width: 25%;
+  margin: 0 auto;
+  align-items: start;
+}
+
 /* ---------------------- */
 /* PANEL GAUCHE           */
 /* ---------------------- */
@@ -562,3 +571,14 @@ input[type="checkbox"]:checked + .btn-select::after {
   font-size: 14px;
 }
 
+#page-config{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#trois-forms{
+  display: flex;
+  flex-direction: row;
+}
