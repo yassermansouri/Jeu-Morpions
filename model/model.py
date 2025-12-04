@@ -2,6 +2,7 @@ import psycopg
 from psycopg import sql
 from logzero import logger
 from datetime import datetime
+import math
 
 def execute_select_query(connexion, query, params=[]):
     """
@@ -106,6 +107,7 @@ def supprimer_equipe(connexion, id_equipe):
 
     return "Equipe supprimée avec succès!"
 
+
 def creer_partie(connexion, taille_grille, max_tours, equipe1, equipe2):
     try:
         if(equipe1==equipe2):
@@ -142,3 +144,48 @@ def creer_partie(connexion, taille_grille, max_tours, equipe1, equipe2):
                     
 
                     
+
+def get_partie(connexion, id_partie):
+    """
+    Récupère une partie par son id
+    """
+    query = sql.SQL('SELECT * FROM partie WHERE id_partie = %s;')
+    return execute_select_query(connexion, query, [id_partie])
+
+
+def get_config(connexion, id_config):
+    """
+    Récupère une configuration par son id
+    """
+    query = sql.SQL('SELECT * FROM config WHERE id_config = %s;')
+    return execute_select_query(connexion, query, [id_config])
+
+
+def get_equipes_for_partie(connexion, id_partie):
+    """
+    Récupère les équipes liées à une partie via la table oppose.
+    Retourne une liste de tuples (id_equipe, nom_eq, couleur, num_eq)
+    """
+    query = sql.SQL('''
+        SELECT e.id_equipe, e.nom_eq, e.couleur, o.num_eq
+        FROM oppose o
+        JOIN equipe e ON o.id_equipe = e.id_equipe
+        WHERE o.id_partie = %s
+        ORDER BY o.num_eq;
+    ''')
+    return execute_select_query(connexion, query, [id_partie])
+
+
+def get_morpions_for_equipe(connexion, id_equipe):
+    """
+    Récupère les morpions associés à une équipe via la table compose.
+    Retourne une liste de tuples correspondant aux colonnes de la table morpion.
+    """
+    query = sql.SQL('''
+        SELECT m.*
+        FROM compose c
+        JOIN morpion m ON c.id_morpion = m.id_morpion
+        WHERE c.id_equipe = %s;
+    ''')
+    return execute_select_query(connexion, query, [id_equipe])
+
