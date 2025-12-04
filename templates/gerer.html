@@ -1,38 +1,25 @@
 {% extends "base.html" %}
 {% block main_content %}
-
-
-
-
-   <div class="team-panel">
-    <h2 class="team-title">Gérer les équipes</h2>
-
-    <div class="team-carousel-wrapper">
-        <div class="team-carousel">
-            {% for equipe in SESSION['equipe'] %}
-            <form method="post" class="team-card-form">
-                <div class="team-card">
-
-                    <div class="team-stats">
-                        <div class="team-name">{{ equipe[1] }}</div>
-
-                        <button class="team-btn-delete"
-                                type="submit"
-                                name="equipe_cliquer"
-                                value="{{ equipe[0] }}">
-                            Supprimer
-                        </button>
+    <div class="team-panel">
+        <h2 class="team-title">Gérer les équipes</h2>
+        <div class="team-carousel-wrapper">
+            <div class="team-carousel">
+                {% for equipe in SESSION['equipe'] %}
+                <form method="post" class="team-card-form">
+                    <div class="team-card">
+                        <div class="team-stats">
+                            <div class="team-name">{{ equipe[1] }}</div>
+                            <button class="team-btn-delete"
+                                    type="submit"
+                                    name="equipe_cliquer"
+                                    value="{{ equipe[0] }}">
+                                Supprimer
+                            </button>
+                        </div>
                     </div>
-
-                </div>
-            </form>
-            {% endfor %}
+                </form>
+                {% endfor %}
+            </div>
         </div>
     </div>
-</div>
-
-
-
-
-
 {% endblock %}

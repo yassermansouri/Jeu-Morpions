@@ -105,3 +105,40 @@ def supprimer_equipe(connexion, id_equipe):
         return "Erreur lors de la suppression de l'équipe."
 
     return "Equipe supprimée avec succès!"
+
+def creer_partie(connexion, taille_grille, max_tours, equipe1, equipe2):
+    try:
+        if(equipe1==equipe2):
+            return "Veuillez choisir deux équipes différentes!"
+        else:
+            dernier_config = get_instances(connexion, 'config')
+            dernier_length = len(dernier_config)
+            id_config = dernier_config[dernier_length-1][0] + 1 if dernier_config else 1
+            date = datetime.now()
+            query_config = sql.SQL('INSERT INTO config VALUES (%s, %s, %s, %s);')
+            result1 = execute_other_query(connexion, query_config, [id_config, taille_grille, date, max_tours])
+            if (result1>0):
+                derniere_partie = get_instances(connexion, 'partie')
+                derniere_partie_length = len(derniere_partie)
+                id_partie = derniere_partie[derniere_partie_length-1][0] + 1 if derniere_partie else 1
+                query_partie = sql.SQL('INSERT INTO partie VALUES (%s, %s, NULL, NULL, %s);')
+                result2 = execute_other_query(connexion, query_partie, [id_partie, date, id_config])
+                if (result2>0):
+                    query_oppose1 = sql.SQL('INSERT INTO oppose VALUES (%s, %s, %s);')
+                    result3 = execute_other_query(connexion, query_oppose1, [equipe1, id_partie, 1])
+                    query_oppose2 = sql.SQL('INSERT INTO oppose VALUES (%s, %s, %s);')
+                    result4 = execute_other_query(connexion, query_oppose2, [equipe2, id_partie, 2])
+                    if (result3>0 and result4>0):
+                        return 'partie créée avec succés!'
+                    else:
+                        return "la partie n'a pas été créée, problème avec opose"
+                else:
+                    return "la partie n'a pas été créée, problème avec partie"
+            else:
+                return "la partie n'a pas été créée, problème avec config"
+    except:
+        return "Création échouée!"    
+        
+                    
+
+                    
