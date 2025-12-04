@@ -134,7 +134,7 @@ main {
   font-size: 28px;
 }
 
-.stats {
+.stats-accueil {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
@@ -471,10 +471,15 @@ footer p {
   gap: 20px;
 }
 
+.carousel-config{
+  display: flex;
+  flex-direction: column;   /* ON PASSE EN MODE VERTICAL */
+  gap: 20px;
+}
 
 .card {
   width: 100%;
-  min-height: 250px;
+  min-height: 180px;
   background: linear-gradient(135deg, #ff9a56 0%, #df5b04 100%);
   border-radius: 20px;
   padding: 25px;
@@ -515,6 +520,13 @@ footer p {
 
 .stats {
   width: 100%;
+  display: flex;
+  /* margin-bottom: 12px; */
+}
+
+.stats-config {
+  width: 100%;
+  display: flex;
   /* margin-bottom: 12px; */
 }
 
@@ -656,4 +668,45 @@ input[type="checkbox"]:checked + .btn-select::after {
 
 .team-btn-delete:hover {
     background: #ff1f1f;
+}
+
+.carte{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.first-line{
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.second-line{
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+.first-column{
+  width: 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-around;
+}
+.second-column{
+  width: 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.third-column{
+  width: 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+ justify-content: space-around;
 }

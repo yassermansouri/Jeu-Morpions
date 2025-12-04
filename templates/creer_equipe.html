@@ -32,8 +32,8 @@
             <option value="Bleu">Bleu</option>
             <option value="Jaune">Jaune</option>
             <option value="Magenta">Magenta</option>
-            <option value="#Cyan">Cyan</option>
-            <option value="#Orange">Orange</option>
+            <option value="Cyan">Cyan</option>
+            <option value="Orange">Orange</option>
             <option value="Violet">Violet</option>
             <option value="Vert Foncé">Vert Foncé</option>
             <option value="Bleu Marine">Bleu Marine</option>
@@ -63,34 +63,36 @@
       <!-- PANEL DROIT -->
       <div class="right-panel">
         <h2 class="carousel-title">Choisissez vos Morpions </h2>
-
         <div class="carousel-wrapper">
           <div class="carousel">
             {% for morpion in SESSION['morpions'] %}
-            <div class="card">
-
-              <div class="stats">
-                
-                    <p class="stat-row"><span class="stat-label"> Vie:</span><span class="stat-value">{{ morpion[3] }}</span></p>
-                    <p class="stat-row"><span class="stat-label"> Attaque:</span><span class="stat-value">{{ morpion[4] }}</span></p>
-                
-
-                    <div class="name">{{ morpion[1] }}</div>
-                    <div class="avatar">
-                        <img src="../static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}">
+              <div class="card">
+                <div class="stats">
+                    <div class="carte">
+                      <div class="first-line">
+                        <div class="name">{{ morpion[1] }}</div>
+                        <label class="btn-select">
+                          <input type="checkbox" name="morpions_choisis" value="{{ morpion[0] }}">  Sélectionner
+                        </label>
+                      </div>
+                      <div class="second-line">
+                        <div class="first-column">
+                        <p class="stat-row"><span class="stat-label"> Vie:</span><span class="stat-value">{{ morpion[3] }}</span></p>
+                        <p class="stat-row"><span class="stat-label"> Mana:</span><span class="stat-value">{{ morpion[5] }}</span></p>
+                        </div>
+                        <div class="second-column">
+                          <div class="avatar">
+                            <img src="../static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}">
+                          </div>
+                        </div>
+                        <div class="third-column">
+                          <p class="stat-row"><span class="stat-label"> Attaque:</span><span class="stat-value">{{ morpion[4] }}</span></p>
+                          <p class="stat-row"><span class="stat-label"> Réussite:</span><span class="stat-value">{{ morpion[6] }}</span></p>
+                        </div>
+                      </div>
                     </div>
-               
-                
-                    <p class="stat-row"><span class="stat-label"> Mana:</span><span class="stat-value">{{ morpion[5] }}</span></p>
-                    <p class="stat-row"><span class="stat-label"> Réussite:</span><span class="stat-value">{{ morpion[6] }}</span></p>
-               
-
-              <label class="btn-select">
-                <input type="checkbox" name="morpions_choisis" value="{{ morpion[0] }}">
-                Sélectionner
-              </label>
-            </div>
-            </div>
+                </div>
+              </div>
             {% endfor %}
           </div>
         </div>
