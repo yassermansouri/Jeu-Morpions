@@ -1,160 +1,188 @@
-<!DOCTYPE html>
+<!-- ...existing code... -->
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Partie en cours - Morpion Avancé</title>
-     <link rel="stylesheet" href="./static/css/style1.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morpion Game</title>
+  <link rel="stylesheet" href="/static/css/style1.css">
 </head>
 <body>
-    <main>
-        <div class="game-info">
-            <div class="info-row">
-                <div class="info-item"><strong>Partie :</strong> #12345</div>
-                <div class="info-item"><strong>Tour :</strong> 3 / 50</div>
-                <div class="info-item"><strong>Grille :</strong> 3x3</div>
+
+
+<main> 
+
+
+
+<div class="game-container">
+
+    {% set teams = tour_teams if (tour_teams is defined) else (SESSION.get('tour_teams') if (SESSION is defined) else []) %}
+
+    <!-- Équipe gauche -->
+    <aside class="team-panel left">
+        {% if teams and teams|length >= 1 %}
+            {% set team = teams[0] %}
+            <h2>{{ team.nom }} (Équipe 1)</h2>
+            <div class="morpion-chocolat">
+                {% for morpion in team.morpions %}
+                <div class="morpion-card" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
+                    <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
+                    <div class="name">{{ morpion[1] }}</div>
+                    <div class="stats">
+                        <small>Vie: {{ morpion[3] }}</small>
+                        <small>Atk: {{ morpion[4] }}</small>
+                        <small>mana: {{ morpion[5] }}</small>
+                        <small>reu: {{ morpion[6] }}</small>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
+        {% else %}
+            <p>Aucune équipe 1 disponible.</p>
+        {% endif %}
+    </aside>
+
+    <!-- Grille centrale -->
+    <section class="grid-panel">
+        <h2>Grille de jeu</h2>
+        {% set grid_size = last_partie_grid if (last_partie_grid is defined) else (SESSION.get('last_partie_grid') if (SESSION is defined) else 9) %}
+        {% if grid_size == 9 %}
+            {% set grid_class = 'grid-3x3' %}
+            {% set cells = 9 %}
+        {% else %}
+            {% set grid_class = 'grid-4x4' %}
+            {% set cells = 16 %}
+        {% endif %}
+
+        <div class="game-grid {{ grid_class }}" id="gameGrid">
+            {% for i in range(cells) %}
+            <div class="grid-cell" data-index="{{ i }}"></div>
+            {% endfor %}
         </div>
+        <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide.</div>
+        <li><a href="/"> Quitter</a></li>
+    </section>
 
-        <div class="current-turn">
-            Au tour de : Équipe Bleue
-        </div>
-
-        <div class="game-container">
-            <!-- Équipe 1 -->
-            <div class="team-section team1">
-                <h2>⚡ Équipe Bleue</h2>
-                <div class="morpion-list">
-                    <div class="morpion-card team1 selected">
-                        <div class="morpion-header">
-                            <div class="avatar">
-                        
-                        <div class="morpion-name">Dragon</div>
-                            </div>
-                
-                        </div>
-                        <div class="morpion-stats">
-                            <div class="stat"><span class="stat-label">❤️ Vie:</span> <span>5/5</span></div>
-                            <div class="stat"><span class="stat-label">⚔️ Attaque:</span> <span>4</span></div>
-                            <div class="stat"><span class="stat-label">✨ Mana:</span> <span>3/3</span></div>
-                            <div class="stat"><span class="stat-label">🎯 Réussite:</span> <span>3</span></div>
-                        </div>
-                    </div>
-
-                    <div class="morpion-card team1">
-                        <div class="morpion-header">
-                            <div class="morpion-icon">🦅</div>
-                            <div class="morpion-name">Aigle</div>
-                        </div>
-                        <div class="morpion-stats">
-                            <div class="stat"><span class="stat-label">❤️ Vie:</span> <span>4/4</span></div>
-                            <div class="stat"><span class="stat-label">⚔️ Attaque:</span> <span>3</span></div>
-                            <div class="stat"><span class="stat-label">✨ Mana:</span> <span>5/5</span></div>
-                            <div class="stat"><span class="stat-label">🎯 Réussite:</span> <span>3</span></div>
-                        </div>
-                    </div>
-
-                    <div class="morpion-card team1">
-                        <div class="morpion-header">
-                            <div class="morpion-icon">🐺</div>
-                            <div class="morpion-name">Loup</div>
-                        </div>
-                        <div class="morpion-stats">
-                            <div class="stat"><span class="stat-label">❤️ Vie:</span> <span>6/6</span></div>
-                            <div class="stat"><span class="stat-label">⚔️ Attaque:</span> <span>5</span></div>
-                            <div class="stat"><span class="stat-label">✨ Mana:</span> <span>2/2</span></div>
-                            <div class="stat"><span class="stat-label">🎯 Réussite:</span> <span>2</span></div>
-                        </div>
+    <!-- Équipe droite -->
+    <aside class="team-panel right">
+        {% if teams and teams|length >= 2 %}
+            {% set team = teams[1] %}
+            <h2>{{ team.nom }} (Équipe 2)</h2>
+            <div class="morpion-chocolat">
+                {% for morpion in team.morpions %}
+                <div class="morpion-card" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
+                    <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
+                    <div class="name">{{ morpion[1] }}</div>
+                    <div class="stats">
+                        <small>Vie: {{ morpion[3] }}</small>
+                        <small>Atk: {{ morpion[4] }}</small>
+                        <small>ma: {{ morpion[5] }}</small>
+                        <small>reu: {{ morpion[6] }}</small>
                     </div>
                 </div>
+                {% endfor %}
             </div>
+        {% else %}
+            <p>Aucune équipe 2 disponible.</p>
+        {% endif %}
+    </aside>
 
-            <!-- Grille de jeu -->
-            <div class="grid-section">
-                <h2>Grille de Jeu</h2>
-                <div class="game-grid grid-3x3">
-                    <div class="grid-cell team1 occupied">
-                        <div class="cell-morpion">
-                            <div class="cell-morpion-name">🐉</div>
-                        </div>
-                    </div>
-                    <div class="grid-cell"></div>
-                    <div class="grid-cell team2 occupied">
-                        <div class="cell-morpion">
-                            <div class="cell-morpion-name">🔥</div>
-                        </div>
-                    </div>
-                    <div class="grid-cell"></div>
-                    <div class="grid-cell team1 occupied">
-                        <div class="cell-morpion">
-                            <div class="cell-morpion-name">🦅</div>
-                        </div>
-                    </div>
-                    <div class="grid-cell"></div>
-                    <div class="grid-cell"></div>
-                    <div class="grid-cell"></div>
-                    <div class="grid-cell team2 occupied">
-                        <div class="cell-morpion">
-                            <div class="cell-morpion-name">⚡</div>
-                        </div>
-                    </div>
-                </div>
+</div>
 
-                <div class="action-buttons">
-                    <button class="btn btn-primary">Placer le morpion</button>
-                    <button class="btn btn-secondary">Annuler</button>
-                </div>
+</main>
+<script>
+// Mapper les couleurs d'équipe à des codes couleur hexadécimaux
+const couleurMap = {
+  'Rouge': '#e74c3c',
+  'Vert': '#27ae60',
+  'Bleu': '#3498db',
+  'Jaune': '#f39c12',
+  'Magenta': '#e84393',
+  '#Cyan': '#1abc9c',
+  '#Orange': '#e67e22',
+  'Violet': '#9b59b6',
+  'Vert Foncé': '#1e5631',
+  'Bleu Marine': '#003d7a',
+  'Rose': '#ff69b4',
+  'Marron': '#8b4513',
+  'Gris': '#7f8c8d',
+  'Blanc': '#ecf0f1',
+  'Noir': '#2c3e50',
+  'Or': '#ffd700',
+  'Argent': '#c0c0c0',
+  'Rouge Foncé': '#8b0000',
+  'Bleu Clair': '#87ceeb',
+  'Turquoise': '#40e0d0'
+};
 
-                <div class="message info">
-                    Sélectionnez une case vide pour placer votre morpion
-                </div>
-            </div>
+document.addEventListener('DOMContentLoaded', function(){
+    let selected = null;
+    const info = document.getElementById('info');
 
-            <!-- Équipe 2 -->
-            <div class="team-section team2">
-                <h2>🔥 Équipe Rouge</h2>
-                <div class="morpion-list">
-                    <div class="morpion-card team2">
-                        <div class="morpion-header">
-                            <div class="morpion-icon">🔥</div>
-                            <div class="morpion-name">Phoenix</div>
-                        </div>
-                        <div class="morpion-stats">
-                            <div class="stat"><span class="stat-label"> Vie:</span> <span>4/4</span></div>
-                            <div class="stat"><span class="stat-label"> Attaque:</span> <span>3</span></div>
-                            <div class="stat"><span class="stat-label"> Mana:</span> <span>5/5</span></div>
-                            <div class="stat"><span class="stat-label"> Réussite:</span> <span>3</span></div>
-                        </div>
-                    </div>
+    document.querySelectorAll('.morpion-card').forEach(card => {
+        card.addEventListener('click', function(){
+            if (card.classList.contains('placed')) return;
+            document.querySelectorAll('.morpion-card').forEach(c=>c.classList.remove('selected'));
+            card.classList.add('selected');
+            selected = { 
+              id: card.dataset.id, 
+              img: card.dataset.img, 
+              name: card.dataset.name,
+              couleur: card.dataset.couleur,
+              vie: card.dataset.vie,
+              atk: card.dataset.atk,
+              mana: card.dataset.mana,
+              reu: card.dataset.reu
+            };
+            info.textContent = 'Morpion sélectionné: ' + selected.name + '. Cliquez sur une case vide.';
+        });
+    });
 
-                    <div class="morpion-card team2">
-                        <div class="morpion-header">
-                            <div class="morpion-icon">⚡</div>
-                            <div class="morpion-name">Éclair</div>
-                        </div>
-                        <div class="morpion-stats">
-                            <div class="stat"><span class="stat-label"> Vie:</span> <span>3/3</span></div>
-                            <div class="stat"><span class="stat-label"> Attaque:</span> <span>6</span></div>
-                            <div class="stat"><span class="stat-label"> Mana:</span> <span>3/3</span></div>
-                            <div class="stat"><span class="stat-label"> Réussite:</span> <span>3</span></div>
-                        </div>
-                    </div>
-
-                    <div class="morpion-card team2">
-                        <div class="morpion-header">
-                            <div class="morpion-icon">🐍</div>
-                            <div class="morpion-name">Serpent</div>
-                        </div>
-                        <div class="morpion-stats">
-                            <div class="stat"><span class="stat-label">❤️ Vie:</span> <span>5/5</span></div>
-                            <div class="stat"><span class="stat-label">⚔️ Attaque:</span> <span>4</span></div>
-                            <div class="stat"><span class="stat-label">✨ Mana:</span> <span>4/4</span></div>
-                            <div class="stat"><span class="stat-label">🎯 Réussite:</span> <span>2</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
+    document.querySelectorAll('.grid-cell').forEach(cell => {
+        cell.addEventListener('click', function(){
+            if (!selected) { info.textContent = 'Aucun morpion sélectionné.'; return; }
+            if (cell.classList.contains('occupied')) { info.textContent = 'Case déjà occupée.'; return; }
+            
+            // Obtenir la couleur hexadécimale
+            const couleurHex = couleurMap[selected.couleur] || '#cccccc';
+            
+            // Créer le conteneur du morpion
+            const container = document.createElement('div');
+            container.className = 'placed-morpion-container';
+            container.style.backgroundColor = couleurHex;
+            
+            // Créer l'image
+            const img = document.createElement('img');
+            img.src = '/static/img/' + selected.img;
+            img.className = 'placed-morpion-img';
+            img.alt = selected.name;
+            container.appendChild(img);
+            
+            // Créer le nom
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'placed-morpion-name';
+            nameDiv.textContent = selected.name;
+            container.appendChild(nameDiv);
+            
+            // Créer les stats
+            const statsDiv = document.createElement('div');
+            statsDiv.className = 'placed-morpion-stats';
+            statsDiv.innerHTML = `Vie: ${selected.vie}<br/>Atk: ${selected.atk}<br/>Mana: ${selected.mana}<br/>Reu: ${selected.reu}`;
+            container.appendChild(statsDiv);
+            
+            cell.appendChild(container);
+            cell.classList.add('occupied');
+            cell.dataset.placed = selected.id;
+            cell.style.backgroundColor = couleurHex;
+            cell.style.color = 'white';
+            
+            // Marquer le morpion comme placé
+            const placedCard = document.querySelector('.morpion-card.selected');
+            if (placedCard) { placedCard.classList.remove('selected'); placedCard.classList.add('placed'); }
+            selected = null;
+            info.textContent = 'Morpion placé.';
+        });
+    });
+});
+</script>
 </body>
-</html>

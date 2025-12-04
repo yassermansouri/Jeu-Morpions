@@ -1,332 +1,219 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-header {
-    background: rgba(255, 255, 255, 0.95);
-    padding: 1.5rem;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.header-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.logo {
-    font-size: 2rem;
-}
-
-h1 {
-    color: #333;
-    font-size: 1.8rem;
-}
-
-nav {
-    background: rgba(255, 255, 255, 0.9);
-    padding: 1rem;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-nav ul {
-    list-style: none;
-    display: flex;
-    gap: 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-    flex-wrap: wrap;
-}
-
-nav a {
-    color: #667eea;
-    text-decoration: none;
-    font-weight: 600;
-    transition: color 0.3s;
-}
-
-nav a:hover {
-    color: #764ba2;
+  margin: 0;
+  padding: 20px;
+  background: #f9c487;
+  font-family: Arial, sans-serif;
 }
 
 main {
-    flex: 1;
-    max-width: 1200px;
-    margin: 2rem auto;
-    padding: 2rem;
-    width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-.game-info {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 10px;
-    margin-bottom: 2rem;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.info-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-}
-
-.info-item {
-    font-size: 1.1rem;
-}
-
-.info-item strong {
-    color: #667eea;
-}
-
-.current-turn {
-    text-align: center;
-    background: #667eea;
-    color: white;
-    padding: 1rem;
-    border-radius: 8px;
-    font-size: 1.3rem;
-    font-weight: bold;
-    margin-bottom: 2rem;
+h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
 }
 
 .game-container {
-    display: grid;
-    grid-template-columns: 1fr 2fr 1fr;
-    gap: 2rem;
-    align-items: start;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: nowrap;
 }
 
-.team-section {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+/* Panels des équipes */
+.team-panel {
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.team-section h2 {
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 3px solid;
+.team-panel h2 {
+  text-align: center;
+  font-size: 18px;
+  margin: 10px 0;
+  color: #333;
 }
 
-.team-section.team1 h2 {
-    color: #3498db;
-    border-color: #3498db;
+.morpion-chocolat {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
 }
 
-.team-section.team2 h2 {
-    color: #e74c3c;
-    border-color: #e74c3c;
-}
-
-.morpion-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
+/* Cartes morpions */
 .morpion-card {
-    border: 2px solid #ddd;
-    border-radius: 8px;
-    padding: 1rem;
-    cursor: pointer;
-    transition: all 0.3s;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
 }
 
 .morpion-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .morpion-card.selected {
-    border-color: #667eea;
-    background: #f0f4ff;
+  border-color: #2196F3;
+  background: #e3f2fd;
+  box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
 }
 
-.morpion-card.team1.selected {
-    border-color: #3498db;
-    background: #e3f2fd;
+.morpion-card.placed {
+  opacity: 0.4;
+  pointer-events: none;
 }
 
-.morpion-card.team2.selected {
-    border-color: #e74c3c;
-    background: #ffebee;
+.morpion-card .avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eee;
 }
 
-.morpion-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
+.morpion-card .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.morpion-icon {
-    width: 40px;
-    height: 40px;
-    background: #ddd;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
+.morpion-card .name {
+  font-weight: bold;
+  font-size: 14px;
+  color: #333;
+  text-align: center;
 }
 
-.morpion-name {
-    font-weight: bold;
-    font-size: 1.1rem;
+.morpion-card .stats {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  width: 100%;
 }
 
-.morpion-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    font-size: 0.9rem;
+.morpion-card small {
+  display: block;
 }
 
-.stat {
-    display: flex;
-    justify-content: space-between;
+/* Panel grille */
+.grid-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
 }
 
-.stat-label {
-    font-weight: 600;
+.grid-panel h2 {
+  margin: 0;
+  color: #333;
 }
 
-.grid-section {
-    background: white;
-    padding: 2rem;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.grid-section h2 {
-    text-align: center;
-    margin-bottom: 1.5rem;
-    color: #333;
-}
-
+/* Grille de jeu */
 .game-grid {
-    display: grid;
-    gap: 10px;
-    max-width: 400px;
-    margin: 0 auto;
+  display: grid;
+  gap: 15px;
+  padding: 25px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Specific layouts for 3x3 and 4x4 grids */
 .game-grid.grid-3x3 {
-    grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, 160px);
 }
 
 .game-grid.grid-4x4 {
-    grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, 120px);
+  gap: 12px;
+  padding: 18px;
 }
 
 .grid-cell {
-    aspect-ratio: 1;
-    border: 3px solid #667eea;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s;
-    background: white;
-    font-size: 2rem;
-    position: relative;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  overflow: hidden;
+  padding: 12px;
+  box-sizing: border-box;
+  width: 160px;
+  height: 160px;
+}
+
+/* Smaller cells for 4x4 layout */
+.grid-4x4 .grid-cell {
+  width: 120px;
+  height: 120px;
 }
 
 .grid-cell:hover {
-    background: #f0f4ff;
-    transform: scale(1.05);
+  border-color: #2196F3;
+  background: #f0f8ff;
 }
 
 .grid-cell.occupied {
-    cursor: not-allowed;
+  border-color: #4CAF50;
+  cursor: default;
 }
 
-.grid-cell.team1 {
-    background: #e3f2fd;
-    border-color: #3498db;
+.placed-morpion-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 4px;
+  text-align: center;
 }
 
-.grid-cell.team2 {
-    background: #ffebee;
-    border-color: #e74c3c;
+.placed-morpion-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
-.cell-morpion {
-    font-size: 0.8rem;
-    text-align: center;
+.placed-morpion-name {
+  font-size: 11px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-.cell-morpion-name {
-    font-weight: bold;
-    margin-bottom: 0.3rem;
+.placed-morpion-stats {
+  font-size: 9px;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  line-height: 1.2;
 }
 
-.action-buttons {
-    margin-top: 2rem;
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-}
-
-.btn {
-    padding: 1rem 2rem;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s;
-}
-
-.btn-primary {
-    background: #667eea;
-    color: white;
-}
-
-.btn-primary:hover {
-    background: #5568d3;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-}
-
-.btn-secondary {
-    background: #95a5a6;
-    color: white;
-}
-
-.btn-secondary:hover {
-    background: #7f8c8d;
-}
-
+/* Message info */
 .message {
-    text-align: center;
-    padding: 1rem;
-    border-radius: 8px;
-    margin-top: 1rem;
+  text-align: center;
+  padding: 10px 15px;
+  background: #e3f2fd;
+  border-left: 4px solid #fa5c01;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #f38f59;
+  width: 100%;
 }
-
-.message.info {
-    background: #d1ecf1;
-    color: #0c5460;
-}
-
-.message.error {
-    background: #f8d7da;
-    color: #721c24;
-}
-
