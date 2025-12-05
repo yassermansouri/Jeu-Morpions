@@ -189,3 +189,86 @@ def get_morpions_for_equipe(connexion, id_equipe):
     ''')
     return execute_select_query(connexion, query, [id_equipe])
 
+
+
+# À ajouter dans model/model.py
+
+def check_victoire(grille, taille):
+    """
+    Vérifie si une équipe a gagné en alignant ses morpions
+    
+    Args:
+        grille: liste/dict représentant l'état de la grille
+                Ex: {0: {'id_equipe': 1, 'couleur': 'Rouge'}, 1: None, ...}
+        taille: 9 pour 3x3, 16 pour 4x4
+    
+    Returns:
+        id_equipe du gagnant ou None
+    """
+    size = 3 if taille == 9 else 4
+    win_length = size
+    
+    # Convertir grille en matrice d'équipes
+    grid = []
+    for i in range(taille):
+        if i in grille and grille[i] is not None:
+            grid.append(grille[i]['id_equipe'])
+        else:
+            grid.append(None)
+    
+    # Vérifier les lignes horizontales
+    for row in range(size):
+        line = []
+        for col in range(size):
+            idx = row * size + col
+            line.append(grid[idx])
+        
+        if all(x is not None and x == line[0] for x in line):
+            return line[0]
+    
+    # Vérifier les colonnes verticales
+    for col in range(size):
+        column = []
+        for row in range(size):
+            idx = row * size + col
+            column.append(grid[idx])
+        
+        if all(x is not None and x == column[0] for x in column):
+            return column[0]
+    
+    # Vérifier diagonale principale (\)
+    diag1 = [grid[i * size + i] for i in range(size)]
+    if all(x is not None and x == diag1[0] for x in diag1):
+        return diag1[0]
+    
+    # Vérifier diagonale secondaire (/)
+    diag2 = [grid[i * size + (size - 1 - i)] for i in range(size)]
+    if all(x is not None and x == diag2[0] for x in diag2):
+        return diag2[0]
+    
+    return None
+
+
+def check_grille_pleine(grille, taille):
+    """Vérifie si toutes les cases sont occupées"""
+    return len([k for k, v in grille.items() if v is not None]) == taille
+
+
+def update_partie_terminee(connexion, id_partie, id_eq_gagnante):
+    """Met à jour une partie terminée"""
+    from datetime import datetime
+    query = sql.SQL('UPDATE partie SET date_fin = %s, id_eq_gagnante = %s WHERE id_partie = %s;')
+    return execute_other_query(connexion, query, [datetime.now(), id_eq_gagnante, id_partie])
+
+
+def ajouter_action_journal(connexion, id_partie, action_text):
+    """Ajoute une ligne au journal"""
+    from datetime import datetime
+    
+    # Récupérer le dernier id_journal pour cette partie
+    query_max = sql.SQL('SELECT COALESCE(MAX(id_journal), 0) FROM journal WHERE id_partie = %s;')
+    result = execute_select_query(connexion, query_max, [id_partie])
+    next_id = result[0][0] + 1 if result else 1
+    
+    query = sql.SQL('INSERT INTO journal (id_journal, date_action, action, id_partie) VALUES (%s, %s, %s, %s);')
+    return execute_other_query(connexion, query, [next_id, datetime.now(), action_text, id_partie])

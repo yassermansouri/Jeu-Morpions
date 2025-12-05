@@ -1,0 +1,219 @@
+body {
+  margin: 0;
+  padding: 20px;
+  background: #f9c487;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.game-container {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+/* Panels des équipes */
+.team-panel {
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.team-panel h2 {
+  text-align: center;
+  font-size: 18px;
+  margin: 10px 0;
+  color: #333;
+}
+
+.morpion-chocolat {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* Cartes morpions */
+.morpion-card {
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.morpion-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.morpion-card.selected {
+  border-color: #2196F3;
+  background: #e3f2fd;
+  box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+}
+
+.morpion-card.placed {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.morpion-card .avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eee;
+}
+
+.morpion-card .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.morpion-card .name {
+  font-weight: bold;
+  font-size: 14px;
+  color: #333;
+  text-align: center;
+}
+
+.morpion-card .stats {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  width: 100%;
+}
+
+.morpion-card small {
+  display: block;
+}
+
+/* Panel grille */
+.grid-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.grid-panel h2 {
+  margin: 0;
+  color: #333;
+}
+
+/* Grille de jeu */
+.game-grid {
+  display: grid;
+  gap: 15px;
+  padding: 25px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Specific layouts for 3x3 and 4x4 grids */
+.game-grid.grid-3x3 {
+  grid-template-columns: repeat(3, 160px);
+}
+
+.game-grid.grid-4x4 {
+  grid-template-columns: repeat(4, 120px);
+  gap: 12px;
+  padding: 18px;
+}
+
+.grid-cell {
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  overflow: hidden;
+  padding: 12px;
+  box-sizing: border-box;
+  width: 160px;
+  height: 160px;
+}
+
+/* Smaller cells for 4x4 layout */
+.grid-4x4 .grid-cell {
+  width: 120px;
+  height: 120px;
+}
+
+.grid-cell:hover {
+  border-color: #2196F3;
+  background: #f0f8ff;
+}
+
+.grid-cell.occupied {
+  border-color: #4CAF50;
+  cursor: default;
+}
+
+.placed-morpion-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 4px;
+  text-align: center;
+}
+
+.placed-morpion-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.placed-morpion-name {
+  font-size: 11px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.placed-morpion-stats {
+  font-size: 9px;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  line-height: 1.2;
+}
+
+/* Message info */
+.message {
+  text-align: center;
+  padding: 10px 15px;
+  background: #e3f2fd;
+  border-left: 4px solid #fa5c01;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #f38f59;
+  width: 100%;
+}
