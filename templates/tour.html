@@ -10,11 +10,9 @@
 <body>
 
 
-<main> 
-
-
-
-<div class="game-container">
+<main>
+    <form id="etat_courant" method="post">        
+    <div class="game-container">
 
     {% set teams = tour_teams if (tour_teams is defined) else (SESSION.get('tour_teams') if (SESSION is defined) else []) %}
 
@@ -25,16 +23,19 @@
             <h2>{{ team.nom }} (Équipe 1)</h2>
             <div class="morpion-chocolat">
                 {% for morpion in team.morpions %}
-                <div class="morpion-card" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
-                    <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
-                    <div class="name">{{ morpion[1] }}</div>
-                    <div class="stats">
-                        <small>Vie: {{ morpion[3] }}</small>
-                        <small>Atk: {{ morpion[4] }}</small>
-                        <small>mana: {{ morpion[5] }}</small>
-                        <small>reu: {{ morpion[6] }}</small>
+                    <div class="morpion-card" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
+                        <label for="choix_equipe1_{{ morpion[0] }}">
+                            <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
+                            <div class="name">{{ morpion[1] }}</div>
+                            <div class="stats">
+                                <small>Vie: {{ morpion[3] }}</small>
+                                <small>Atk: {{ morpion[4] }}</small>
+                                <small>mana: {{ morpion[5] }}</small>
+                                <small>reu: {{ morpion[6] }}</small>
+                            </div>
+                        </label>
+                        <input type="radio" id="choix_equipe1_{{ morpion[0] }}" name="choix_equipe1" value="{{ team.id }},{{ morpion[0] }}" hidden>
                     </div>
-                </div>
                 {% endfor %}
             </div>
         {% else %}
@@ -56,11 +57,18 @@
 
         <div class="game-grid {{ grid_class }}" id="gameGrid">
             {% for i in range(cells) %}
-            <div class="grid-cell" data-index="{{ i }}"></div>
+                <!-- <label for="case_{{ i }}">
+                    <div class="grid-cell" data-index="{{ i }}"></div>
+                    <button type="submit"><input type="radio" name="case" id="case_{{ i }}" value="{{ i }}"></button>
+                </label> -->
+                    <label for="case_{{ i }}">
+                        <div class="grid-cell" data-index="{{ i }}"></div>
+                        <input type="radio" name="case" id="case_{{ i }}" value="{{ i }}" onchange="this.form.submit()" hidden>
+                    </label>
             {% endfor %}
         </div>
         <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide.</div>
-        <li><a href="/"> Quitter</a></li>
+        <a href="/config" class="btn-submit"> Quitter</a>
     </section>
 
     <!-- Équipe droite -->
@@ -71,14 +79,17 @@
             <div class="morpion-chocolat">
                 {% for morpion in team.morpions %}
                 <div class="morpion-card" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
-                    <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
-                    <div class="name">{{ morpion[1] }}</div>
-                    <div class="stats">
-                        <small>Vie: {{ morpion[3] }}</small>
-                        <small>Atk: {{ morpion[4] }}</small>
-                        <small>ma: {{ morpion[5] }}</small>
-                        <small>reu: {{ morpion[6] }}</small>
-                    </div>
+                    <label for="choix_equipe2_{{ morpion[0] }}">
+                        <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
+                        <div class="name">{{ morpion[1] }}</div>
+                        <div class="stats">
+                            <small>Vie: {{ morpion[3] }}</small>
+                            <small>Atk: {{ morpion[4] }}</small>
+                            <small>mana: {{ morpion[5] }}</small>
+                            <small>reu: {{ morpion[6] }}</small>
+                        </div>
+                    </label>
+                    <input type="radio" id="choix_equipe2_{{ morpion[0] }}" name="choix_equipe2" value="{{ team.id }},{{ morpion[0] }}" hidden>
                 </div>
                 {% endfor %}
             </div>
@@ -86,11 +97,21 @@
             <p>Aucune équipe 2 disponible.</p>
         {% endif %}
     </aside>
-
+    <!-- <button type="button" onclick="morpion_placee()">POST</button>
+    <form method="get" id="etat_courant">
+        <input type="hidden" id="cells">
+    </form> -->
 </div>
 
+    </form>
+    <p>
+        {{ SESSION['print'] }}
+    </p>
 </main>
+
 <script>
+// Restaurer le dernier état envoyé si présent dans la session
+var lastCells = {{ SESSION.get('last_grid_cells_json')|default('[]')|safe }};
 // Mapper les couleurs d'équipe à des codes couleur hexadécimaux
 const couleurMap = {
   'Rouge': '#e74c3c',
@@ -114,75 +135,5 @@ const couleurMap = {
   'Bleu Clair': '#87ceeb',
   'Turquoise': '#40e0d0'
 };
-
-document.addEventListener('DOMContentLoaded', function(){
-    let selected = null;
-    const info = document.getElementById('info');
-
-    document.querySelectorAll('.morpion-card').forEach(card => {
-        card.addEventListener('click', function(){
-            if (card.classList.contains('placed')) return;
-            document.querySelectorAll('.morpion-card').forEach(c=>c.classList.remove('selected'));
-            card.classList.add('selected');
-            selected = { 
-              id: card.dataset.id, 
-              img: card.dataset.img, 
-              name: card.dataset.name,
-              couleur: card.dataset.couleur,
-              vie: card.dataset.vie,
-              atk: card.dataset.atk,
-              mana: card.dataset.mana,
-              reu: card.dataset.reu
-            };
-            info.textContent = 'Morpion sélectionné: ' + selected.name + '. Cliquez sur une case vide.';
-        });
-    });
-
-    document.querySelectorAll('.grid-cell').forEach(cell => {
-        cell.addEventListener('click', function(){
-            if (!selected) { info.textContent = 'Aucun morpion sélectionné.'; return; }
-            if (cell.classList.contains('occupied')) { info.textContent = 'Case déjà occupée.'; return; }
-            
-            // Obtenir la couleur hexadécimale
-            const couleurHex = couleurMap[selected.couleur] || '#cccccc';
-            
-            // Créer le conteneur du morpion
-            const container = document.createElement('div');
-            container.className = 'placed-morpion-container';
-            container.style.backgroundColor = couleurHex;
-            
-            // Créer l'image
-            const img = document.createElement('img');
-            img.src = '/static/img/' + selected.img;
-            img.className = 'placed-morpion-img';
-            img.alt = selected.name;
-            container.appendChild(img);
-            
-            // Créer le nom
-            const nameDiv = document.createElement('div');
-            nameDiv.className = 'placed-morpion-name';
-            nameDiv.textContent = selected.name;
-            container.appendChild(nameDiv);
-            
-            // Créer les stats
-            const statsDiv = document.createElement('div');
-            statsDiv.className = 'placed-morpion-stats';
-            statsDiv.innerHTML = `Vie: ${selected.vie}<br/>Atk: ${selected.atk}<br/>Mana: ${selected.mana}<br/>Reu: ${selected.reu}`;
-            container.appendChild(statsDiv);
-            
-            cell.appendChild(container);
-            cell.classList.add('occupied');
-            cell.dataset.placed = selected.id;
-            cell.style.backgroundColor = couleurHex;
-            cell.style.color = 'white';
-            
-            // Marquer le morpion comme placé
-            const placedCard = document.querySelector('.morpion-card.selected');
-            if (placedCard) { placedCard.classList.remove('selected'); placedCard.classList.add('placed'); }
-            selected = null;
-            info.textContent = 'Morpion placé.';
-        });
-    });
-});
 </script>
 </body>

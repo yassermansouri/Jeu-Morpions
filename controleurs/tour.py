@@ -6,7 +6,7 @@ from model.model import (
     get_config
 )
 from logzero import logger
-
+SESSION['message_config'] = ''
 # contrôleur pour la page de jeu (tour)
 teams = []
 
@@ -65,3 +65,6 @@ try:
 
 except Exception as e:
     logger.error("Erreur contrôleur tour: %s", e)
+
+if POST:
+    SESSION['print']=POST
