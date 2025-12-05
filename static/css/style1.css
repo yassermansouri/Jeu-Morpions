@@ -217,3 +217,31 @@ h1 {
   color: #f38f59;
   width: 100%;
 }
+
+
+
+
+.btn-submit {
+  width: 15%;
+  padding: 15px;
+  border: none;
+  border-radius: 25px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+
+
+  /* Nouveau dégradé compatible avec un thème blanc */
+  background: #df5b04;
+  color: white;
+
+  box-shadow: 0 5px 20px rgba(255, 154, 86, 0.45);
+  transition: 0.3s ease;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 154, 86, 0.45);
+}
