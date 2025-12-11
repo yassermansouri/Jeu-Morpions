@@ -11,7 +11,7 @@
 
 
 <main>
-    <form id="etat_courant" method="post">        
+    <form id="etat_courant" method="post" autocomplete="off">        
     <div class="game-container">
 
     {% set teams = tour_teams if (tour_teams is defined) else (SESSION.get('tour_teams') if (SESSION is defined) else []) %}
@@ -23,7 +23,7 @@
             <h2>{{ team.nom }} (Équipe 1)</h2>
             <div class="morpion-chocolat">
                 {% for morpion in team.morpions %}
-                    <div class="morpion-card" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
+                    <div class="morpion-card" id="morpion-card-{{ morpion[0] }}" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
                         <label for="choix_equipe1_{{ morpion[0] }}">
                             <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
                             <div class="name">{{ morpion[1] }}</div>
@@ -34,7 +34,9 @@
                                 <small>reu: {{ morpion[6] }}</small>
                             </div>
                         </label>
-                        <input type="radio" id="choix_equipe1_{{ morpion[0] }}" name="choix_equipe1" value="{{ team.id }},{{ morpion[0] }}" hidden>
+                        {% if SESSION['nb_joueur'][0][0] % 2 == 0 %}
+                            <input type="radio" id="choix_equipe1_{{ morpion[0] }}" name="choix_equipe1" value="{{ team.id }},{{ morpion[0] }}" hidden onclick="changer_couleur_morpion_selectionnee()">
+                        {% endif %}
                     </div>
                 {% endfor %}
             </div>
@@ -50,21 +52,40 @@
         {% if grid_size == 9 %}
             {% set grid_class = 'grid-3x3' %}
             {% set cells = 9 %}
+            {% set cells_i = 3 %}
+            {% set cells_j = 3 %}
         {% else %}
             {% set grid_class = 'grid-4x4' %}
             {% set cells = 16 %}
+            {% set cells_i = 4 %}
+            {% set cells_j = 4 %}
         {% endif %}
 
         <div class="game-grid {{ grid_class }}" id="gameGrid">
-            {% for i in range(cells) %}
-                <!-- <label for="case_{{ i }}">
-                    <div class="grid-cell" data-index="{{ i }}"></div>
-                    <button type="submit"><input type="radio" name="case" id="case_{{ i }}" value="{{ i }}"></button>
-                </label> -->
-                    <label for="case_{{ i }}">
-                        <div class="grid-cell" data-index="{{ i }}"></div>
-                        <input type="radio" name="case" id="case_{{ i }}" value="{{ i }}" onchange="this.form.submit()" hidden>
+            {% for i in range(cells_i) %}
+                {% for j in range(cells_j) %}
+                    <label for="case_{{ i,j }}">
+                        <div class="grid-cell" data-index="{{ i,j }}">
+                                {% if (i,j)|string|replace(' ','') in SESSION['cases_occupees'] %}
+                                    
+                                    <div class="placed-morpion-container">
+                                        <img src="/static/img/{{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2] - 1][2] }}" class="placed-morpion-img" alt="{{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2] - 1][0] }}">
+                                        <div class="placed-morpion-name">{{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][1] }}</div>
+                                        <div class="placed-morpion-stats">
+                                            <small>Vie: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][3] }}</small>
+                                            <small>Atk: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][4] }}</small>
+                                            <small>mana: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][5] }}</small>
+                                            <small>reu: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][6] }}</small>
+                                        </div>
+                                    </div>        
+
+                                {% endif %}
+                        </div>
+                        <input type="radio" name="case" id="case_{{ i,j }}" value="{{ i,j }}" onchange="this.form.submit()" hidden>
+
                     </label>
+                    
+                {% endfor %}
             {% endfor %}
         </div>
         <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide.</div>
@@ -89,7 +110,9 @@
                             <small>reu: {{ morpion[6] }}</small>
                         </div>
                     </label>
-                    <input type="radio" id="choix_equipe2_{{ morpion[0] }}" name="choix_equipe2" value="{{ team.id }},{{ morpion[0] }}" hidden>
+                    {% if SESSION['nb_joueur'][0][0] % 2 == 1 %}
+                        <input type="radio" id="choix_equipe2_{{ morpion[0] }}" name="choix_equipe2" value="{{ team.id }},{{ morpion[0] }}" hidden onclick="changer_couleur_morpion_selectionnee()">
+                    {% endif %}
                 </div>
                 {% endfor %}
             </div>
@@ -105,35 +128,37 @@
 
     </form>
     <p>
-        {{ SESSION['print'] }}
+        {{ SESSION['essaie'] }}
+        {{ SESSION['morpion_placee'] }}
+        {{ SESSION['test_morpion_placee'] }}
+        {{ SESSION['id_morpion_placee'] }}
+        {{ SESSION['id_equipe_placee'] }}
+        {{ SESSION['cases_occupees'] }}
+        {{ SESSION['grille'] }}
+
+        {{ SESSION['test_morpion_placee']}}
     </p>
 </main>
 
 <script>
+    function changer_couleur_morpion_selectionnee(){
+        document.getElementsByName('choix_equipe1').forEach(function(radio) {
+            if (radio.checked)
+                radio.parentElement.style.borderColor = '#2196F3';
+            else{
+                radio.parentElement.style.borderColor = '';
+            }
+        });
+        document.getElementsByName('choix_equipe2').forEach(function(radio) {
+            if (radio.checked)
+                radio.parentElement.style.borderColor = '#2196F3';
+            else{
+                radio.parentElement.style.borderColor = '';
+            }
+        });
+    }
 // Restaurer le dernier état envoyé si présent dans la session
-var lastCells = {{ SESSION.get('last_grid_cells_json')|default('[]')|safe }};
+// var lastCells = {{ SESSION.get('last_grid_cells_json')|default('[]')|safe }};
 // Mapper les couleurs d'équipe à des codes couleur hexadécimaux
-const couleurMap = {
-  'Rouge': '#e74c3c',
-  'Vert': '#27ae60',
-  'Bleu': '#3498db',
-  'Jaune': '#f39c12',
-  'Magenta': '#e84393',
-  '#Cyan': '#1abc9c',
-  '#Orange': '#e67e22',
-  'Violet': '#9b59b6',
-  'Vert Foncé': '#1e5631',
-  'Bleu Marine': '#003d7a',
-  'Rose': '#ff69b4',
-  'Marron': '#8b4513',
-  'Gris': '#7f8c8d',
-  'Blanc': '#ecf0f1',
-  'Noir': '#2c3e50',
-  'Or': '#ffd700',
-  'Argent': '#c0c0c0',
-  'Rouge Foncé': '#8b0000',
-  'Bleu Clair': '#87ceeb',
-  'Turquoise': '#40e0d0'
-};
 </script>
 </body>
