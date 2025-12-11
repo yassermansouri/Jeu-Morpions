@@ -73,8 +73,8 @@ SESSION['couleurMap'] = {
   'Bleu': '#3498db',
   'Jaune': '#f39c12',
   'Magenta': '#e84393',
-  '#Cyan': '#1abc9c',
-  '#Orange': '#e67e22',
+  'Cyan': '#1abc9c',
+  'Orange': '#e67e22',
   'Violet': '#9b59b6',
   'Vert Foncé': '#1e5631',
   'Bleu Marine': '#003d7a',
@@ -89,6 +89,7 @@ SESSION['couleurMap'] = {
   'Bleu Clair': '#87ceeb',
   'Turquoise': '#40e0d0'
 }
+SESSION['liste_des_equipes'] = get_instances(SESSION['CONNEXION'], 'equipe')
 
 
 SESSION['nb_joueur'] = count_occupees(SESSION['CONNEXION'], grille_taille)
@@ -96,9 +97,11 @@ SESSION['morpion_placee'] = []
 
 SESSION['grille']=get_grille(SESSION['CONNEXION'], grille_taille)
 SESSION['morpions']=get_instances(SESSION['CONNEXION'], 'morpion')
+SESSION['eq_gagne'], SESSION['id_equipe_gagnante']= verifier_victoire(SESSION['CONNEXION'], grille_taille, grille_taille)
 
 # Enlever les morpions qui sont sur la grille des tableaux teams
 if SESSION['grille']:
+    SESSION['taille_grille'] = grille_taille
     for cell in SESSION['grille']:  # cell = (ligne, colonne, id_morpion, id_equipe, etat)
         id_morpion_grille = cell[2]
         id_equipe_grille = cell[3]
@@ -135,21 +138,20 @@ if POST and 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in PO
     SESSION['grille']=get_grille(SESSION['CONNEXION'], grille_taille)
 
 
-    # Enlever les morpions qui sont sur la grille des tableaux teams
     if SESSION['grille']:
-        for cell in SESSION['grille']:  # cell = (ligne, colonne, id_morpion, id_equipe, etat)
+        for cell in SESSION['grille']:  
             id_morpion_grille = cell[2]
             id_equipe_grille = cell[3]
             etat_cell = cell[4]
-            
             if etat_cell == 'occupe' and id_morpion_grille is not None:
-                # Trouver et supprimer le morpion du team correspondant
                 for team in SESSION['tour_teams']:
                     if team['id'] == id_equipe_grille:
-                        # Enlever le morpion de la liste des morpions du team
                         team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
                         break
     
+    ajouter_journal(SESSION['CONNEXION'], last_partie_id, f"Placement d'un morpion par {SESSION['id_equipe_placee']} à ({ligne}, {colonne})")
+    SESSION['eq_gagne'], SESSION['id_equipe_gagnante']= verifier_victoire(SESSION['CONNEXION'], grille_taille, grille_taille)
+
     POST.clear()
 
 

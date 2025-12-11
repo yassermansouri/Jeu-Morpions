@@ -11,6 +11,13 @@
 
 
 <main>
+    {% if SESSION['eq_gagne'] %}
+        {% for equipe in SESSION['liste_des_equipes'] %}
+            {% if equipe[0] == SESSION['id_equipe_gagnante'] %}
+                <div class="message info" id="info" style="background-color: green; color: white;">L'équipe {{ equipe[1] }} a gagné!</div><br><br><br>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
     <form id="etat_courant" method="post" autocomplete="off">        
     <div class="game-container">
 
@@ -67,15 +74,18 @@
                     <label for="case_{{ i,j }}">
                         <div class="grid-cell" data-index="{{ i,j }}">
                                 {% if (i,j)|string|replace(' ','') in SESSION['cases_occupees'] %}
-                                    
-                                    <div class="placed-morpion-container">
+                                    {% if teams[0]['id'] == SESSION['grille'][i * SESSION['taille_grille'] + j][3] %}
+                                    <div class="placed-morpion-container" style="background-color: {{ SESSION['couleurMap'][teams[0]['couleur']] }};">
+                                    {% else %}
+                                    <div class="placed-morpion-container" style="background-color: {{ SESSION['couleurMap'][teams[1]['couleur']] }};">
+                                    {% endif %}
                                         <img src="/static/img/{{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2] - 1][2] }}" class="placed-morpion-img" alt="{{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2] - 1][0] }}">
                                         <div class="placed-morpion-name">{{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][1] }}</div>
                                         <div class="placed-morpion-stats">
-                                            <small>Vie: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][3] }}</small>
-                                            <small>Atk: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][4] }}</small>
-                                            <small>mana: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][5] }}</small>
-                                            <small>reu: {{ SESSION['morpions'][SESSION['grille'][i * 3 + j][2]-1][6] }}</small>
+                                            <small>Vie: {{ SESSION['morpions'][SESSION['grille'][i * SESSION['taille_grille'] + j][2]-1][3] }}</small>
+                                            <small>Atk: {{ SESSION['morpions'][SESSION['grille'][i * SESSION['taille_grille'] + j][2]-1][4] }}</small>
+                                            <small>mana: {{ SESSION['morpions'][SESSION['grille'][i * SESSION['taille_grille'] + j][2]-1][5] }}</small>
+                                            <small>reu: {{ SESSION['morpions'][SESSION['grille'][i * SESSION['taille_grille'] + j][2]-1][6] }}</small>
                                         </div>
                                     </div>        
 
@@ -137,6 +147,8 @@
         {{ SESSION['grille'] }}
 
         {{ SESSION['test_morpion_placee']}}
+        {{ SESSION['liste_des_equipes']['id_equipe' == 3][1] }}
+
     </p>
 </main>
 
