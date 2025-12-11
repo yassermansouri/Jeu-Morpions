@@ -191,84 +191,222 @@ def get_morpions_for_equipe(connexion, id_equipe):
 
 
 
-# À ajouter dans model/model.py
 
-def check_victoire(grille, taille):
+
+
+
+
+
+
+
+
+
+def get_grille(connexion, grille_taille):
     """
-    Vérifie si une équipe a gagné en alignant ses morpions
-    
-    Args:
-        grille: liste/dict représentant l'état de la grille
-                Ex: {0: {'id_equipe': 1, 'couleur': 'Rouge'}, 1: None, ...}
-        taille: 9 pour 3x3, 16 pour 4x4
-    
-    Returns:
-        id_equipe du gagnant ou None
+    Récupère l'état actuel de la grille.
+    Retourne une liste de tuples (ligne, colonne, id_morpion, id_equipe, etat)
     """
-    size = 3 if taille == 9 else 4
-    win_length = size
+    query = sql.SQL('''
+        SELECT ligne, colonne, id_morpion, id_equipe, etat
+        FROM partie_n
+        WHERE grille_taille = %s
+        ORDER BY ligne, colonne;
+    ''')
+    return execute_select_query(connexion, query, [grille_taille])
+
+
+
+def placer_morpion(connexion, grille_taille, ligne, colonne, id_morpion, id_equipe):
+    """
+    Place un morpion sur une case de la grille.
+    Retourne True si le placement réussit, False sinon.
+    """
+    try:
+        # Vérifier que la case est libre
+        query_check = sql.SQL('''
+            SELECT etat FROM partie_n
+            WHERE grille_taille = %s AND ligne = %s AND colonne = %s;
+        ''')
+        result = execute_select_query(connexion, query_check, [grille_taille, ligne, colonne])
+        
+        if not result or result[0][0] != 'libre':
+            return False, "Case non disponible!"
+        
+        # Placer le morpion
+        query_update = sql.SQL('''
+            UPDATE partie_n
+            SET id_morpion = %s, id_equipe = %s, etat = 'occupe'
+            WHERE grille_taille = %s AND ligne = %s AND colonne = %s;
+        ''')
+        rc = execute_other_query(connexion, query_update, 
+                                 [id_morpion, id_equipe, grille_taille, ligne, colonne])
+        if rc and rc > 0:
+            # Ajouter une entrée dans le journal
+            ajouter_journal(connexion, id_partie, 
+                          f"Équipe {id_equipe} place morpion {id_morpion} en ({ligne},{colonne})")
+            return True, "Morpion placé avec succès!"
+        
+        return False, "Erreur lors du placement"
+
     
-    # Convertir grille en matrice d'équipes
-    grid = []
-    for i in range(taille):
-        if i in grille and grille[i] is not None:
-            grid.append(grille[i]['id_equipe'])
+    except Exception as e:
+        logger.error(f"Erreur lors du placement du morpion: {e}")
+        return False, f"Erreur: {str(e)}"
+    
+def verifier_victoire(connexion, grille_taille, taille_grille):
+    """
+    Vérifie si une équipe a gagné en alignant ses morpions.
+    Retourne (True, id_equipe) si victoire, (False, None) sinon.
+    """
+    grille = get_grille(connexion, grille_taille)
+    if not grille:
+        return False, None
+    
+    # Convertir en matrice pour faciliter les vérifications
+    matrice = {}
+    for ligne, colonne, id_morpion, id_equipe, etat in grille:
+        matrice[(ligne, colonne)] = id_equipe
+    
+    nb_alignement = taille_grille  # 3 pour 3x3, 4 pour 4x4
+    
+    # Vérifier les lignes
+    for ligne in range(taille_grille):
+        equipes_ligne = [matrice.get((ligne, col)) for col in range(taille_grille)]
+        if all(eq is not None and eq == equipes_ligne[0] for eq in equipes_ligne):
+            return True, equipes_ligne[0]
+    
+    # Vérifier les colonnes
+    for colonne in range(taille_grille):
+        equipes_col = [matrice.get((lig, colonne)) for lig in range(taille_grille)]
+        if all(eq is not None and eq == equipes_col[0] for eq in equipes_col):
+            return True, equipes_col[0]
+    
+    # Vérifier la diagonale principale (haut-gauche à bas-droite)
+    diag1 = [matrice.get((i, i)) for i in range(taille_grille)]
+    if all(eq is not None and eq == diag1[0] for eq in diag1):
+        return True, diag1[0]
+    
+    # Vérifier la diagonale secondaire (haut-droite à bas-gauche)
+    diag2 = [matrice.get((i, taille_grille - 1 - i)) for i in range(taille_grille)]
+    if all(eq is not None and eq == diag2[0] for eq in diag2):
+        return True, diag2[0]
+    
+    return False, None
+
+
+
+def verifier_grille_pleine(connexion, grille_taille):
+    """
+    Vérifie si la grille est pleine (toutes les cases occupées).
+    """
+    query = sql.SQL('''
+        SELECT COUNT(*) FROM partie_n
+        WHERE grille_taille = %s AND etat = 'libre';
+    ''')
+    result = execute_select_query(connexion, query, [grille_taille])
+    return result and result[0][0] == 0
+
+
+
+def reinitialiser_grille(connexion, grille_taille):
+    """
+    Remet la grille à l'état initial (pour une nouvelle partie).
+    """
+    query = sql.SQL('''
+        UPDATE partie_n
+        SET id_morpion = NULL, id_equipe = NULL, etat = 'libre'
+        WHERE grille_taille = %s;
+    ''')
+    return execute_other_query(connexion, query, [grille_taille])
+
+
+
+def get_tour_actuel(connexion, id_partie):
+    """
+    Récupère le numéro du tour actuel en comptant les actions dans le journal.
+    """
+    query = sql.SQL('''
+        SELECT COUNT(*) FROM journal WHERE id_partie = %s;
+    ''')
+    result = execute_select_query(connexion, query, [id_partie])
+    return result[0][0] if result else 0
+
+
+
+def terminer_partie(connexion, id_partie, id_eq_gagnante, grille_taille):
+    """
+    Termine une partie en mettant à jour la date de fin et l'équipe gagnante.
+    Réinitialise également la grille.
+    """
+    try:
+        date_fin = datetime.now()
+        
+        # Mettre à jour la partie
+        query = sql.SQL('''
+            UPDATE partie
+            SET date_fin = %s, id_eq_gagnante = %s
+            WHERE id_partie = %s;
+        ''')
+        result = execute_other_query(connexion, query, [date_fin, id_eq_gagnante, id_partie])
+        
+        # Réinitialiser la grille
+        reinitialiser_grille(connexion, grille_taille)
+        
+        # Ajouter une entrée finale dans le journal
+        if id_eq_gagnante:
+            ajouter_journal(connexion, id_partie, f"Victoire de l'équipe {id_eq_gagnante}!")
         else:
-            grid.append(None)
-    
-    # Vérifier les lignes horizontales
-    for row in range(size):
-        line = []
-        for col in range(size):
-            idx = row * size + col
-            line.append(grid[idx])
+            ajouter_journal(connexion, id_partie, "Match nul - nombre maximum de tours atteint")
         
-        if all(x is not None and x == line[0] for x in line):
-            return line[0]
+        return result and result > 0
+    except Exception as e:
+        logger.error(f"Erreur lors de la fin de partie: {e}")
+        return False
     
-    # Vérifier les colonnes verticales
-    for col in range(size):
-        column = []
-        for row in range(size):
-            idx = row * size + col
-            column.append(grid[idx])
+
+def ajouter_journal(connexion, id_partie, action_text):
+    """
+    Ajoute une entrée dans le journal de la partie.
+    """
+    try:
+        # Récupérer le dernier id_journal
+        query_max = sql.SQL('SELECT COALESCE(MAX(id_journal), 0) FROM journal;')
+        result = execute_select_query(connexion, query_max)
+        id_journal = result[0][0] + 1 if result else 1
         
-        if all(x is not None and x == column[0] for x in column):
-            return column[0]
-    
-    # Vérifier diagonale principale (\)
-    diag1 = [grid[i * size + i] for i in range(size)]
-    if all(x is not None and x == diag1[0] for x in diag1):
-        return diag1[0]
-    
-    # Vérifier diagonale secondaire (/)
-    diag2 = [grid[i * size + (size - 1 - i)] for i in range(size)]
-    if all(x is not None and x == diag2[0] for x in diag2):
-        return diag2[0]
-    
-    return None
+        date_action = datetime.now()
+        
+        query = sql.SQL('''
+            INSERT INTO journal (id_journal, date_action, action, id_partie)
+            VALUES (%s, %s, %s, %s);
+        ''')
+        return execute_other_query(connexion, query, 
+                                   [id_journal, date_action, action_text, id_partie])
+    except Exception as e:
+        logger.error(f"Erreur lors de l'ajout au journal: {e}")
+        return None
 
+def count_occupees(connexion, grille_taille):
+    """
+    Compte le nombre de cases occupées dans la grille.
+    """
+    query = sql.SQL('''
+        SELECT COUNT(*) FROM partie_n
+        WHERE grille_taille = %s AND etat = 'occupe';
+    ''')
+    result = execute_select_query(connexion, query, [grille_taille])
+    return result if result else 0
 
-def check_grille_pleine(grille, taille):
-    """Vérifie si toutes les cases sont occupées"""
-    return len([k for k, v in grille.items() if v is not None]) == taille
-
-
-def update_partie_terminee(connexion, id_partie, id_eq_gagnante):
-    """Met à jour une partie terminée"""
-    from datetime import datetime
-    query = sql.SQL('UPDATE partie SET date_fin = %s, id_eq_gagnante = %s WHERE id_partie = %s;')
-    return execute_other_query(connexion, query, [datetime.now(), id_eq_gagnante, id_partie])
-
-
-def ajouter_action_journal(connexion, id_partie, action_text):
-    """Ajoute une ligne au journal"""
-    from datetime import datetime
-    
-    # Récupérer le dernier id_journal pour cette partie
-    query_max = sql.SQL('SELECT COALESCE(MAX(id_journal), 0) FROM journal WHERE id_partie = %s;')
-    result = execute_select_query(connexion, query_max, [id_partie])
-    next_id = result[0][0] + 1 if result else 1
-    
-    query = sql.SQL('INSERT INTO journal (id_journal, date_action, action, id_partie) VALUES (%s, %s, %s, %s);')
-    return execute_other_query(connexion, query, [next_id, datetime.now(), action_text, id_partie])
+def recuperer_cases_occupees(connexion, grille_taille):
+    """
+    Récupère les coordonnées des cases occupées dans la grille.
+    Retourne une liste de chaînes de caractères au format "(ligne,colonne)".
+    """
+    query = sql.SQL('''
+        SELECT ligne, colonne FROM partie_n
+        WHERE grille_taille = %s AND etat = 'occupe';
+    ''')
+    result = execute_select_query(connexion, query, [grille_taille])
+    if result:
+        return [f"({ligne},{colonne})" for ligne, colonne in result]
+    return []

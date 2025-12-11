@@ -1,14 +1,10 @@
-from model.model import (
-    count_instances,
-    get_partie,
-    get_equipes_for_partie,
-    get_morpions_for_equipe,
-    get_config
-)
+from model.model import *
 from logzero import logger
 SESSION['message_config'] = ''
+SESSION['morpions']=get_instances(SESSION['CONNEXION'], 'morpion')
 # contrôleur pour la page de jeu (tour)
 teams = []
+# SESSION['test_morpion_placee'] = False
 
 try:
     conn = None
@@ -65,6 +61,96 @@ try:
 
 except Exception as e:
     logger.error("Erreur contrôleur tour: %s", e)
+grille_taille = int(math.sqrt(grid_taille))
+SESSION['cases_occupees'] = recuperer_cases_occupees(SESSION['CONNEXION'], grille_taille)
+# if(grid_taille == 9):
+#     SESSION['grill'] = [[] for i in range(1, 10)]
+# elif(grid_taille == 16):
+#     SESSION['grill'] = [[] for i in range(1, 17)]
+SESSION['couleurMap'] = {
+  'Rouge': '#e74c3c',
+  'Vert': '#27ae60',
+  'Bleu': '#3498db',
+  'Jaune': '#f39c12',
+  'Magenta': '#e84393',
+  '#Cyan': '#1abc9c',
+  '#Orange': '#e67e22',
+  'Violet': '#9b59b6',
+  'Vert Foncé': '#1e5631',
+  'Bleu Marine': '#003d7a',
+  'Rose': '#ff69b4',
+  'Marron': '#8b4513',
+  'Gris': '#7f8c8d',
+  'Blanc': '#ecf0f1',
+  'Noir': '#2c3e50',
+  'Or': '#ffd700',
+  'Argent': '#c0c0c0',
+  'Rouge Foncé': '#8b0000',
+  'Bleu Clair': '#87ceeb',
+  'Turquoise': '#40e0d0'
+}
 
-if POST:
-    SESSION['print']=POST
+
+SESSION['nb_joueur'] = count_occupees(SESSION['CONNEXION'], grille_taille)
+SESSION['morpion_placee'] = []
+
+SESSION['grille']=get_grille(SESSION['CONNEXION'], grille_taille)
+SESSION['morpions']=get_instances(SESSION['CONNEXION'], 'morpion')
+
+# Enlever les morpions qui sont sur la grille des tableaux teams
+if SESSION['grille']:
+    for cell in SESSION['grille']:  # cell = (ligne, colonne, id_morpion, id_equipe, etat)
+        id_morpion_grille = cell[2]
+        id_equipe_grille = cell[3]
+        etat_cell = cell[4]
+        
+        if etat_cell == 'occupe' and id_morpion_grille is not None:
+            # Trouver et supprimer le morpion du team correspondant
+            for team in SESSION['tour_teams']:
+                if team['id'] == id_equipe_grille:
+                    # Enlever le morpion de la liste des morpions du team
+                    team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
+                    break
+
+if POST and 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in POST):
+    case_selectionnee=POST['case']
+    SESSION['cases_occupees'].append(case_selectionnee)
+    SESSION['morpion_placee'] = POST.get('choix_equipe1') or POST.get('choix_equipe2')
+    SESSION['essaie']=case_selectionnee
+    # SESSION['test_morpion_placee'] = True
+    SESSION['id_morpion_placee'] = int(SESSION['morpion_placee'][0].split(',')[1])
+    SESSION['id_equipe_placee'] = int(SESSION['morpion_placee'][0].split(',')[0])
+
+    
+    s = case_selectionnee[0]
+    s = s.strip('()')
+    ligne = int(s.split(',')[0])
+    colonne = int(s.split(',')[1])
+    id_morpion = SESSION['id_morpion_placee']
+    id_equipe = SESSION['id_equipe_placee']
+    placer_morpion(SESSION['CONNEXION'], grille_taille, ligne, colonne, id_morpion, id_equipe)
+    SESSION['nb_joueur'] = count_occupees(SESSION['CONNEXION'], grille_taille)
+
+    SESSION['cases_occupees'] = recuperer_cases_occupees(SESSION['CONNEXION'], grille_taille)
+    SESSION['grille']=get_grille(SESSION['CONNEXION'], grille_taille)
+
+
+    # Enlever les morpions qui sont sur la grille des tableaux teams
+    if SESSION['grille']:
+        for cell in SESSION['grille']:  # cell = (ligne, colonne, id_morpion, id_equipe, etat)
+            id_morpion_grille = cell[2]
+            id_equipe_grille = cell[3]
+            etat_cell = cell[4]
+            
+            if etat_cell == 'occupe' and id_morpion_grille is not None:
+                # Trouver et supprimer le morpion du team correspondant
+                for team in SESSION['tour_teams']:
+                    if team['id'] == id_equipe_grille:
+                        # Enlever le morpion de la liste des morpions du team
+                        team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
+                        break
+    
+    POST.clear()
+
+
+# coleur: equipe['2']
