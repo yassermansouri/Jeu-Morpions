@@ -450,7 +450,7 @@ def get_taille_grille_en_cours(connexion):
 
 def get_grille_avancee(connexion, grille_taille):
     """
-    Récupère l'état actuel de la grille avancée.
+    reccupure l'etat actuel de la grille avancee
     Retourne une liste de tuples (ligne, colonne, id_morpion, id_equipe, etat, vie, attaque, mana, reussite)
     """
     query = sql.SQL('''
@@ -465,12 +465,11 @@ def get_grille_avancee(connexion, grille_taille):
 
 def placer_morpion_avance(connexion, grille_taille, ligne, colonne, id_morpion, id_equipe, morpion_stats):
     """
-    Place un morpion sur la grille avancée avec ses stats initiales.
-    morpion_stats = (vie, attaque, mana, reussite)
+    placement d'un morpion dans la grille d'un partiee avancee
     Retourne True si succès, False sinon.
     """
     try:
-        # Vérifier que la case est libre
+        # verifiction de la case si libre 
         query_check = sql.SQL('''
             SELECT etat FROM partie_a
             WHERE grille_taille = %s AND ligne = %s AND colonne = %s;
@@ -480,7 +479,7 @@ def placer_morpion_avance(connexion, grille_taille, ligne, colonne, id_morpion, 
         if not result or result[0][0] != 'libre':
             return False
         
-        # UPDATE pour placer le morpion avec ses stats
+        
         query_update = sql.SQL('''
             UPDATE partie_a
             SET id_morpion = %s, id_equipe = %s, etat = 'occupe',
@@ -503,8 +502,7 @@ def placer_morpion_avance(connexion, grille_taille, ligne, colonne, id_morpion, 
 
 def recuperer_cases_occupees_avancee(connexion, grille_taille):
     """
-    Récupère les coordonnées des cases occupées dans la grille avancée.
-    Retourne une liste de chaînes au format "(ligne,colonne)".
+    recupure les cordonne des case occupee et retourne ce tuple "(ligne,colonne)".
     """
     query = sql.SQL('''
         SELECT ligne, colonne FROM partie_a
@@ -518,7 +516,7 @@ def recuperer_cases_occupees_avancee(connexion, grille_taille):
 
 def count_occupees_avancee(connexion, grille_taille):
     """
-    Compte le nombre de cases occupées dans la grille avancée.
+    nbr de case occupees dans la grille avancee
     """
     query = sql.SQL('''
         SELECT COUNT(*) FROM partie_a
@@ -531,16 +529,15 @@ def count_occupees_avancee(connexion, grille_taille):
 def attaquer_morpion(connexion, grille_taille, ligne_attaquant, col_attaquant, 
                      ligne_cible, col_cible, id_partie):
     """
-    Gère une attaque entre deux morpions adjacents (horizontale ou verticale).
-    Retourne (succès, message)
+    gerer une attaque
     """
     try:
-        # Vérifier adjacence (horizontale ou verticale uniquement)
+        # verifier si adjacent
         if not ((abs(ligne_attaquant - ligne_cible) == 1 and col_attaquant == col_cible) or
                 (abs(col_attaquant - col_cible) == 1 and ligne_attaquant == ligne_cible)):
             return False, "Les morpions ne sont pas adjacents (horizontal/vertical seulement)!"
         
-        # Récupérer les stats de l'attaquant
+        # stats de latakant
         query_att = sql.SQL('''
             SELECT id_equipe, attaque_actuelle, reussite_actuelle, id_morpion
             FROM partie_a
@@ -553,7 +550,7 @@ def attaquer_morpion(connexion, grille_taille, ligne_attaquant, col_attaquant,
         
         equipe_att, atk, reussite, id_morpion_att = attaquant[0]
         
-        # Récupérer les stats de la cible
+        # stats de cible
         query_cible = sql.SQL('''
             SELECT id_equipe, vie_actuelle, id_morpion
             FROM partie_a
@@ -566,11 +563,11 @@ def attaquer_morpion(connexion, grille_taille, ligne_attaquant, col_attaquant,
         
         equipe_cible, vie_cible, id_morpion_cible = cible[0]
         
-        # Vérifier que ce n'est pas la même équipe (morpions loyaux)
+        # verifi pas meme eq
         if equipe_att == equipe_cible:
             return False, "On n'attaque pas ses alliés!"
         
-        # Test de réussite : probabilité = 10 × points de réussite
+        # test de reussite p=r*10
         proba_reussite = min(reussite * 10, 100)
         tirage = random.randint(0, 100)
         
@@ -579,11 +576,11 @@ def attaquer_morpion(connexion, grille_taille, ligne_attaquant, col_attaquant,
                           f"Attaque ratée de ({ligne_attaquant},{col_attaquant}) vers ({ligne_cible},{col_cible})")
             return True, f"Attaque ratée! (tirage: {tirage}, réussite: {proba_reussite}%)"
         
-        # Attaque réussie : +0.5 point de réussite
+        # +0.5 si reuisi
         nouvelle_vie = vie_cible - atk
         nouvelle_reussite = reussite + 0.5
         
-        # UPDATE réussite de l'attaquant
+        # on mis a jour le reussite de latakant
         query_update_att = sql.SQL('''
             UPDATE partie_a
             SET reussite_actuelle = %s
@@ -593,7 +590,7 @@ def attaquer_morpion(connexion, grille_taille, ligne_attaquant, col_attaquant,
                           [nouvelle_reussite, grille_taille, ligne_attaquant, col_attaquant])
         
         if nouvelle_vie <= 0:
-            # Morpion mort, UPDATE pour remettre la case à libre
+            # ici morpion est mors alors on libere la case
             query_mort = sql.SQL('''
                 UPDATE partie_a
                 SET id_morpion = NULL, id_equipe = NULL, etat = 'libre',
@@ -606,7 +603,7 @@ def attaquer_morpion(connexion, grille_taille, ligne_attaquant, col_attaquant,
                           f"Morpion {id_morpion_cible} tué en ({ligne_cible},{col_cible}) par morpion {id_morpion_att}")
             return True, f"Morpion ennemi éliminé! ({atk} dégâts)"
         else:
-            # UPDATE vie de la cible
+
             query_update_vie = sql.SQL('''
                 UPDATE partie_a
                 SET vie_actuelle = %s
@@ -623,15 +620,14 @@ def attaquer_morpion(connexion, grille_taille, ligne_attaquant, col_attaquant,
         return False, f"Erreur: {str(e)}"
 
 
-def lancer_sort(connexion, grille_taille, ligne_lanceur, col_lanceur, 
-                ligne_cible, col_cible, type_sort, id_partie):
+def lancer_sort(connexion, grille_taille, ligne_lanceur, col_lanceur, ligne_cible, col_cible, type_sort, id_partie):
     """
-    Gère le lancement d'un sort.
+    
     type_sort: 'boule_feu' (coût 2, dégâts 3), 'soin' (coût 1, +2 vie), 'armageddon' (coût 5, détruit case)
-    Retourne (succès, message)
+  
     """
     try:
-        # Récupérer les stats du lanceur
+        # on rucupere les stats du lanceur
         query_lanceur = sql.SQL('''
             SELECT id_equipe, mana_actuel, reussite_actuelle, id_morpion
             FROM partie_a
@@ -644,22 +640,22 @@ def lancer_sort(connexion, grille_taille, ligne_lanceur, col_lanceur,
         
         equipe_lanceur, mana, reussite, id_morpion_lanceur = lanceur[0]
         
-        # Définir le coût du sort
+        # definirr le cout du sort
         couts = {'boule_feu': 2, 'soin': 1, 'armageddon': 5}
         cout = couts.get(type_sort, 0)
         
         if mana < cout:
             return False, f"Pas assez de mana! (requis: {cout}, disponible: {mana})"
         
-        # Vérifier armageddon sur soi-même (pas kamikaze)
+        # verifier kaikaz
         if type_sort == 'armageddon' and (ligne_lanceur == ligne_cible and col_lanceur == col_cible):
             return False, "Un morpion ne peut pas lancer armageddon sur lui-même!"
         
-        # Test de réussite
+        # test si reussite
         proba_reussite = min(reussite * 10, 100)
         tirage = random.randint(0, 100)
         
-        # UPDATE mana (déduire le coût même en cas d'échec)
+        # meme echec on mit a jour mana
         nouveau_mana = mana - cout
         query_update_mana = sql.SQL('''
             UPDATE partie_a
@@ -674,7 +670,7 @@ def lancer_sort(connexion, grille_taille, ligne_lanceur, col_lanceur,
                           f"Sort {type_sort} raté par morpion {id_morpion_lanceur}")
             return True, f"Sort raté! Mana dépensé ({cout} points)"
         
-        # Sort réussi - UPDATE réussite (+0.5)
+        # si reusisi +0.5
         nouvelle_reussite = reussite + 0.5
         query_update_reu = sql.SQL('''
             UPDATE partie_a
@@ -684,7 +680,7 @@ def lancer_sort(connexion, grille_taille, ligne_lanceur, col_lanceur,
         execute_other_query(connexion, query_update_reu, 
                           [nouvelle_reussite, grille_taille, ligne_lanceur, col_lanceur])
         
-        # Appliquer l'effet du sort
+        # les 3 types de sort
         if type_sort == 'boule_feu':
             return _appliquer_boule_feu(connexion, grille_taille, ligne_cible, col_cible, 
                                        equipe_lanceur, id_partie, id_morpion_lanceur)
@@ -704,16 +700,14 @@ def lancer_sort(connexion, grille_taille, ligne_lanceur, col_lanceur,
 
 def verifier_victoire_avancee(connexion, grille_taille, taille_grille):
     """
-    Vérifie les conditions de victoire pour la partie avancée:
-    1. Alignement complet (3 pour 3x3, 4 pour 4x4)
-    2. Tous les morpions adverses morts (seulement si au moins 2 équipes)
-    Retourne (True, id_equipe) si victoire, (False, None) sinon.
+    verifier si une equipe a gagne en alignant ses morpions dans la grille avancee
+    retourne (True, id_equipe) si victoire , (False, None) sinon
     """
     grille = get_grille_avancee(connexion, grille_taille)
     if not grille:
         return False, None
     
-    # Compter les morpions vivants par équipe
+    # on compte les morpions vivants par equipe
     equipes_vivantes = {}
     matrice = {}
     
@@ -722,14 +716,11 @@ def verifier_victoire_avancee(connexion, grille_taille, taille_grille):
             matrice[(ligne, colonne)] = id_equipe
             equipes_vivantes[id_equipe] = equipes_vivantes.get(id_equipe, 0) + 1
     
-    # Condition 2 : si une équipe n'a plus de morpions (tous les morpions adverses morts)
-    # Cette condition ne s'applique que s'il y avait au moins 2 équipes initialement
-    # Pour éviter un faux positif, on ne retourne victoire que si exactement 1 équipe a des morpions
-    # ET que cette équipe n'est pas la seule à avoir été placée
+    
     if len(equipes_vivantes) == 0:
         return False, None
     
-    # Condition 1 : vérifier les alignements
+    # Condition 1 
     nb_alignement = taille_grille
     
     # Lignes
@@ -738,18 +729,18 @@ def verifier_victoire_avancee(connexion, grille_taille, taille_grille):
         if all(eq is not None and eq == equipes_ligne[0] for eq in equipes_ligne):
             return True, equipes_ligne[0]
     
-    # Colonnes
+    # Col
     for colonne in range(taille_grille):
         equipes_col = [matrice.get((lig, colonne)) for lig in range(taille_grille)]
         if all(eq is not None and eq == equipes_col[0] for eq in equipes_col):
             return True, equipes_col[0]
     
-    # Diagonale principale
+    # Diagonale 1
     diag1 = [matrice.get((i, i)) for i in range(taille_grille)]
     if all(eq is not None and eq == diag1[0] for eq in diag1):
         return True, diag1[0]
     
-    # Diagonale secondaire
+    # Diagonale 2
     diag2 = [matrice.get((i, taille_grille - 1 - i)) for i in range(taille_grille)]
     if all(eq is not None and eq == diag2[0] for eq in diag2):
         return True, diag2[0]
@@ -761,8 +752,7 @@ def verifier_victoire_avancee(connexion, grille_taille, taille_grille):
 
 def reinitialiser_grille_avancee(connexion, grille_taille):
     """
-    Remet la grille avancée à l'état initial (toutes cases libres).
-    Même logique que reinitialiser_grille pour partie_n.
+    remet toute les case de tab partie_a a l'etat initial
     """
     query = sql.SQL('''
         UPDATE partie_a
@@ -776,7 +766,8 @@ def reinitialiser_grille_avancee(connexion, grille_taille):
 
 def verifier_grille_pleine_avancee(connexion, grille_taille):
     """
-    Vérifie si la grille avancée est pleine (toutes cases occupées ou détruites).
+    cette fonc verife si la grille avancee est pleine
+    retourne True si pleine , False sinon
     """
     query = sql.SQL('''
         SELECT COUNT(*) FROM partie_a
@@ -785,13 +776,12 @@ def verifier_grille_pleine_avancee(connexion, grille_taille):
     result = execute_select_query(connexion, query, [grille_taille])
     return result and result[0][0] == 0
 
-## appliquer soin / appliquer boule de fou / appliquer armageddon
+## appliquer soin / appliquer boule de fou / appliquer armageddon a faire avant le 10/12/2025
 
 
 def _appliquer_boule_feu(connexion, grille_taille, ligne, colonne, equipe_lanceur, id_partie, id_morpion_lanceur):
     """
-    Applique 3 dégâts à un morpion (boule de feu).
-    Morpions loyaux : pas d'attaque sur alliés.
+    appliquer 3 points de degats a un morpion ennemi // boule de feu
     """
     query_cible = sql.SQL('''
         SELECT id_equipe, vie_actuelle, id_morpion
@@ -811,7 +801,7 @@ def _appliquer_boule_feu(connexion, grille_taille, ligne, colonne, equipe_lanceu
     nouvelle_vie = vie - 3
     
     if nouvelle_vie <= 0:
-        # UPDATE pour remettre la case à libre
+        # ici on update pour mettre les champs a NULL et etat a libre
         query_mort = sql.SQL('''
             UPDATE partie_a
             SET id_morpion = NULL, id_equipe = NULL, etat = 'libre',
@@ -824,7 +814,7 @@ def _appliquer_boule_feu(connexion, grille_taille, ligne, colonne, equipe_lanceu
                       f"Boule de feu: morpion {id_morpion_cible} tué par morpion {id_morpion_lanceur}")
         return True, "Boule de feu réussie! Morpion ennemi éliminé!"
     else:
-        # UPDATE vie
+        # ici on update vie 
         query_degats = sql.SQL('''
             UPDATE partie_a
             SET vie_actuelle = %s
@@ -838,8 +828,7 @@ def _appliquer_boule_feu(connexion, grille_taille, ligne, colonne, equipe_lanceu
 
 def _appliquer_soin(connexion, grille_taille, ligne, colonne, equipe_lanceur, id_partie, id_morpion_lanceur):
     """
-    Ajoute 2 points de vie à un morpion allié.
-    Morpions loyaux : pas de soin aux ennemis.
+    +2 point de vie a un morpion // soin
     """
     query_cible = sql.SQL('''
         SELECT id_equipe, vie_actuelle, id_morpion
@@ -858,7 +847,7 @@ def _appliquer_soin(connexion, grille_taille, ligne, colonne, equipe_lanceur, id
     
     nouvelle_vie = vie + 2
     
-    # UPDATE vie
+    
     query_soin = sql.SQL('''
         UPDATE partie_a
         SET vie_actuelle = %s
@@ -872,10 +861,9 @@ def _appliquer_soin(connexion, grille_taille, ligne, colonne, equipe_lanceur, id
 
 def _appliquer_armageddon(connexion, grille_taille, ligne, colonne, id_partie, id_morpion_lanceur):
     """
-    Détruit complètement une case (état = 'detruit', inutilisable).
-    Pas kamikaze : vérifié avant l'appel.
+    detruit une case , pas de kamikaz
     """
-    # UPDATE pour détruire la case
+    
     query_detruire = sql.SQL('''
         UPDATE partie_a
         SET id_morpion = NULL, id_equipe = NULL, etat = 'detruit',
