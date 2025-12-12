@@ -11,5 +11,5 @@ if POST:
     SESSION['message_config'] = creer_partie(SESSION['CONNEXION'], taille_grille, max_tours, equipe1, equipe2)
 
 grille_taille = int(math.sqrt(get_taille_grille_en_cours(SESSION['CONNEXION'])))
-reinitialiser_grille_avancee(SESSION['CONNEXION'], grille_taille)
+reinitialiser_grille(SESSION['CONNEXION'], grille_taille)
 SESSION['partie_finie'] = False
