@@ -13,3 +13,4 @@ if POST:
 grille_taille = int(math.sqrt(get_taille_grille_en_cours(SESSION['CONNEXION'])))
 reinitialiser_grille_avancee(SESSION['CONNEXION'], grille_taille)
 SESSION['partie_finie'] = False
+SESSION['resultat_attaque'] = None

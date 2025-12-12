@@ -2,11 +2,11 @@ from model.model import *
 from logzero import logger
 import math
 
-# Initialisation des messages et données de base
+
 SESSION['message_config'] = ''
 SESSION['morpions'] = get_instances(SESSION['CONNEXION'], 'morpion')
 
-# Contrôleur pour la page de jeu avancé (jour)
+
 teams = []
 
 try:
@@ -14,12 +14,12 @@ try:
     if 'SESSION' in globals() and SESSION.get('CONNEXION'):
         conn = SESSION['CONNEXION']
 
-    # Par défaut aucune équipe
+    
     equipes = []
     grid_taille = None
 
     if conn:
-        # Récupérer le nombre d'instances 'partie' et considérer la dernière id = count
+        
         cnt = count_instances(conn, 'partie') or []
         nb_parties = int(cnt[0][0]) if cnt and len(cnt) > 0 and cnt[0][0] is not None else 0
 
@@ -27,18 +27,18 @@ try:
             last_partie_id = nb_parties
             partie = get_partie(conn, last_partie_id) or []
             if partie:
-                # Colonne id_config dans la table partie (id_partie, date_debut, date_fin, id_eq_gagnante, id_config)
+                
                 id_config = partie[0][4] if len(partie[0]) > 4 else None
                 if id_config is not None:
                     cfg = get_config(conn, id_config) or []
                     if cfg and len(cfg[0]) > 1:
-                        # config: id_config, taille, date_config, max_tours
+                        
                         grid_taille = cfg[0][1]
 
-            # Récupérer les équipes liées à cette dernière partie
+            
             equipes = get_equipes_for_partie(conn, last_partie_id) or []
 
-    # Construire la structure teams en récupérant les morpions de chaque équipe
+    
     for e in equipes:
         id_e = e[0]
         nom = e[1] if len(e) > 1 else ''
@@ -105,7 +105,7 @@ SESSION['message_action'] = ''
 SESSION['morpion_selectionne'] = None
 SESSION['sort_selectionne'] = None
 
-# Enlever les morpions qui sont sur la grille des tableaux teams
+
 if SESSION['grille_avancee']:
     SESSION['taille_grille'] = grille_taille
     for cell in SESSION['grille_avancee']:
@@ -114,14 +114,14 @@ if SESSION['grille_avancee']:
         etat_cell = cell[4]
         
         if etat_cell == 'occupe' and id_morpion_grille is not None:
-            # Trouver et supprimer le morpion du team correspondant
+            
             for team in SESSION['tour_teams']:
                 if team['id'] == id_equipe_grille:
-                    # Enlever le morpion de la liste des morpions du team
+                    
                     team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
                     break
 
-# Vérifier les conditions de fin de partie
+
 grille_pleine = verifier_grille_pleine_avancee(SESSION['CONNEXION'], grille_taille)
 nb_tours = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
 SESSION['partie_finie'] = SESSION['eq_gagne'] or grille_pleine or (nb_tours >= int(cfg[0][3]))
@@ -130,11 +130,11 @@ if SESSION['partie_finie'] and (nb_tours < int(cfg[0][3])):
     terminer_partie(SESSION['CONNEXION'], int(partie[0][0]), int(SESSION['id_equipe_gagnante']))
     print("Partie avancée terminée.")
 
-# Gestion des requêtes POST pour les actions de jeu
+
 if POST:
     SESSION['verifier_post']=POST
 
-    # Action 1: PLACEMENT d'un morpion
+    
     if 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in POST):
         case_selectionnee = POST['case']
         SESSION['morpion_placee_avancee'] = POST.get('choix_equipe1') or POST.get('choix_equipe2')
@@ -148,7 +148,7 @@ if POST:
         id_morpion = SESSION['id_morpion_placee']
         id_equipe = SESSION['id_equipe_placee']
         
-        # Récupérer les stats initiales du morpion
+        
         morpion_info = None
         for m in SESSION['morpions']:
             if m[0] == id_morpion:
@@ -156,7 +156,7 @@ if POST:
                 break
         
         if morpion_info:
-            # morpion_info: (id_morpion, nom, image, vie, attaque, mana, reussite)
+            
             morpion_stats = (morpion_info[3], morpion_info[4], morpion_info[5], morpion_info[6])
             succes = placer_morpion_avance(SESSION['CONNEXION'], grille_taille, ligne, colonne, 
                                            id_morpion, id_equipe, morpion_stats)
@@ -174,7 +174,7 @@ if POST:
     
         
     
-    # Action 3: ATTAQUE
+    
     elif 'action' in POST and POST['action'][0].startswith('attaque'):
         coord_cible = POST['action'][0]
         s = coord_cible.strip('()')
@@ -224,7 +224,7 @@ if POST:
         SESSION['cases_occupees_avancee'] = recuperer_cases_occupees_avancee(SESSION['CONNEXION'], grille_taille)
     
   
-    # Action 5: LANCER un sort
+    
     elif 'action' in POST and (POST['action'][0].startswith('boule') or POST['action'][0].startswith('soin') or POST['action'][0].startswith('armageddon')):
 
         if POST['action'][0].startswith('boule'):
@@ -290,7 +290,7 @@ if POST:
         SESSION['grille_avancee'] = get_grille_avancee(SESSION['CONNEXION'], grille_taille)
         SESSION['cases_occupees_avancee'] = recuperer_cases_occupees_avancee(SESSION['CONNEXION'], grille_taille)
     
-    # Mise à jour de la grille après chaque action
+    
     SESSION['nb_joueur_avancee'] = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
 
     if SESSION['grille_avancee']:
@@ -304,7 +304,7 @@ if POST:
                         team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
                         break
     SESSION['grille_avancee'] = get_grille_avancee(SESSION['CONNEXION'], grille_taille)
-    # Vérifier les conditions de victoire après chaque action
+    
     SESSION['eq_gagne'], SESSION['id_equipe_gagnante'] = verifier_victoire_avancee(SESSION['CONNEXION'], grille_taille, grille_taille)
     grille_pleine = verifier_grille_pleine_avancee(SESSION['CONNEXION'], grille_taille)
     nb_tours = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))

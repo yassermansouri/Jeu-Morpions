@@ -2,21 +2,21 @@ from model.model import *
 from logzero import logger
 SESSION['message_config'] = ''
 SESSION['morpions']=get_instances(SESSION['CONNEXION'], 'morpion')
-# contrôleur pour la page de jeu (tour)
+
 teams = []
-# SESSION['test_morpion_placee'] = False
+
 
 try:
     conn = None
     if 'SESSION' in globals() and SESSION.get('CONNEXION'):
         conn = SESSION['CONNEXION']
 
-    # par défaut aucune équipe
+    
     equipes = []
     grid_taille = None
 
     if conn:
-        # récupérer le nombre d'instances 'partie' et considérer la dernière id = count
+        
         cnt = count_instances(conn, 'partie') or []
         nb_parties = int(cnt[0][0]) if cnt and len(cnt) > 0 and cnt[0][0] is not None else 0
 
@@ -24,18 +24,18 @@ try:
             last_partie_id = nb_parties
             partie = get_partie(conn, last_partie_id) or []
             if partie:
-                # colonne id_config dans la table partie (id_partie, date_debut, date_fin, id_eq_gagnante, id_config)
+                
                 id_config = partie[0][4] if len(partie[0]) > 4 else None
                 if id_config is not None:
                     cfg = get_config(conn, id_config) or []
                     if cfg and len(cfg[0]) > 1:
-                        # config: id_config, taille, date_config, max_tours
+                        
                         grid_taille = cfg[0][1]
 
-            # récupérer les équipes liées à cette dernière partie
+            
             equipes = get_equipes_for_partie(conn, last_partie_id) or []
 
-    # construire la structure teams en récupérant les morpions de chaque équipe
+    
     for e in equipes:
         id_e = e[0]
         nom = e[1] if len(e) > 1 else ''
@@ -63,10 +63,10 @@ except Exception as e:
     logger.error("Erreur contrôleur tour: %s", e)
 grille_taille = int(math.sqrt(grid_taille))
 SESSION['cases_occupees'] = recuperer_cases_occupees(SESSION['CONNEXION'], grille_taille)
-# if(grid_taille == 9):
-#     SESSION['grill'] = [[] for i in range(1, 10)]
-# elif(grid_taille == 16):
-#     SESSION['grill'] = [[] for i in range(1, 17)]
+
+
+
+
 SESSION['couleurMap'] = {
   'Rouge': '#e74c3c',
   'Vert': '#27ae60',
@@ -99,24 +99,24 @@ SESSION['grille']=get_grille(SESSION['CONNEXION'], grille_taille)
 SESSION['morpions']=get_instances(SESSION['CONNEXION'], 'morpion')
 SESSION['eq_gagne'], SESSION['id_equipe_gagnante']= verifier_victoire(SESSION['CONNEXION'], grille_taille, grille_taille)
 
-# Enlever les morpions qui sont sur la grille des tableaux teams
+
 if SESSION['grille']:
     SESSION['taille_grille'] = grille_taille
-    for cell in SESSION['grille']:  # cell = (ligne, colonne, id_morpion, id_equipe, etat)
+    for cell in SESSION['grille']:  
         id_morpion_grille = cell[2]
         id_equipe_grille = cell[3]
         etat_cell = cell[4]
         
         if etat_cell == 'occupe' and id_morpion_grille is not None:
-            # Trouver et supprimer le morpion du team correspondant
+            
             for team in SESSION['tour_teams']:
                 if team['id'] == id_equipe_grille:
-                    # Enlever le morpion de la liste des morpions du team
+                    
                     team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
                     break
 grille_pleine = verifier_grille_pleine(SESSION['CONNEXION'], grille_taille)
 nb_tours = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
-SESSION['partie_finie'] = SESSION['eq_gagne'] or grille_pleine or (nb_tours >= int(cfg[0][3]))
+SESSION['partie_finie'] = SESSION['eq_gagne'] or grille_pleine or (nb_tours > int(cfg[0][3]))
 
 if SESSION['partie_finie'] and (nb_tours < int(cfg[0][3])):
         terminer_partie(SESSION['CONNEXION'], int(partie[0][0]), int(SESSION['id_equipe_gagnante']))
@@ -127,7 +127,7 @@ if POST and 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in PO
     SESSION['cases_occupees'].append(case_selectionnee)
     SESSION['morpion_placee'] = POST.get('choix_equipe1') or POST.get('choix_equipe2')
     SESSION['essaie']=case_selectionnee
-    # SESSION['test_morpion_placee'] = True
+    
     SESSION['id_morpion_placee'] = int(SESSION['morpion_placee'][0].split(',')[1])
     SESSION['id_equipe_placee'] = int(SESSION['morpion_placee'][0].split(',')[0])
 
@@ -167,4 +167,3 @@ if POST and 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in PO
     POST.clear()
 
 
-# coleur: equipe['2']

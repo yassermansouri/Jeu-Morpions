@@ -9,21 +9,18 @@
   <form method="post">
     <div class="main-container">
 
-      <!-- PANEL GAUCHE -->
       <div class="left-panel">
         <h2 class="panel-title">Informations de l'Équipe</h2>
           {% if SESSION.get('message') %}
             <p>{{ SESSION['message'] }}</p>
           {% endif %}
 
-        <!-- Nom -->
         <div class="form-group">
           <label for="nom_equipe">Nom de l'équipe :</label>
           <input type="text" id="nom_equipe" name="nom_equipe" required
                  placeholder="Entrez le nom de votre équipe" maxlength="50">
         </div>
 
-        <!-- Couleur -->
         <div class="form-group">
           <label for="couleur_equipe">Couleur de l'équipe :</label>
           <select id="couleur_equipe" name="couleur_equipe" required>
@@ -60,7 +57,6 @@
       </div>
 
 
-      <!-- PANEL DROIT -->
       <div class="right-panel">
         <h2 class="carousel-title">Choisissez vos Morpions </h2>
         <div class="carousel-wrapper">

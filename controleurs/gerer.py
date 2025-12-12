@@ -1,7 +1,6 @@
 from model.model import *
 from logzero import logger
 
-# Charger les équipes pour affichage
 SESSION['equipe'] = get_instances(SESSION['CONNEXION'], 'equipe')
 
 if POST:

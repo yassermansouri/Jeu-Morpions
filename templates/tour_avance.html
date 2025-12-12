@@ -19,7 +19,9 @@
     {% elif SESSION['partie_finie'] %}
         <div class="message info" id="info" style="background-color: orange; color: white;">La partie est terminée en match nul!</div><br><br><br>
     {% endif %}
-
+    {% if SESSION['resultat_attaque'] %}
+        <div class="message info" id="info">{{ SESSION['resultat_attaque'] }}</div>
+    {% endif %}
     <form id="etat_courant" method="post" autocomplete="off">        
     <div class="game-container">
 
@@ -138,7 +140,7 @@
                 {% endfor %}
             {% endfor %}
         </div>
-        <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide. {{ SESSION['message_action'] }}  {{ SESSION['attacker_cell'] }} {{ SESSION['resultat_attaque'] }}</div>
+        <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide. {{ SESSION['message_action'] }}</div>
         <a href="/config_avance" class="btn-submit"> Quitter</a>
     </section>
 
@@ -174,24 +176,7 @@
 </div>
 
     </form>
-    <p>
-        {{ SESSION['essaie'] }}
-        {{ SESSION['morpion_placee'] }}
-        {{ SESSION['test_morpion_placee'] }}
-        {{ SESSION['id_morpion_placee'] }}
-        {{ SESSION['id_equipe_placee'] }}
-        {{ SESSION['grille_avancee'] }}
 
-        {{ SESSION['test_morpion_placee']}}
-        {{ SESSION['liste_des_equipes']['id_equipe' == 3][1] }}
-        {{ SESSION['nb_joueur_avancee'] }}
-        {{ SESSION['cases_occupees_avancee']}}
-        {{ SESSION['verifier_post'] }}
-        {{ SESSION['grille_avancee'] }}
-
-
-
-    </p>
 </main>
 
 <script>
