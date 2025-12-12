@@ -114,6 +114,13 @@ if SESSION['grille']:
                     # Enlever le morpion de la liste des morpions du team
                     team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
                     break
+grille_pleine = verifier_grille_pleine(SESSION['CONNEXION'], grille_taille)
+nb_tours = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
+SESSION['partie_finie'] = SESSION['eq_gagne'] or grille_pleine or (nb_tours >= int(cfg[0][3]))
+
+if SESSION['partie_finie'] and (nb_tours < int(cfg[0][3])):
+        terminer_partie(SESSION['CONNEXION'], int(partie[0][0]), int(SESSION['id_equipe_gagnante']))
+        print("Partie terminée.")
 
 if POST and 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in POST):
     case_selectionnee=POST['case']
@@ -151,7 +158,12 @@ if POST and 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in PO
     
     ajouter_journal(SESSION['CONNEXION'], last_partie_id, f"Placement d'un morpion par {SESSION['id_equipe_placee']} à ({ligne}, {colonne})")
     SESSION['eq_gagne'], SESSION['id_equipe_gagnante']= verifier_victoire(SESSION['CONNEXION'], grille_taille, grille_taille)
-
+    grille_pleine = verifier_grille_pleine(SESSION['CONNEXION'], grille_taille)
+    nb_tours = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
+    SESSION['partie_finie'] = SESSION['eq_gagne'] or grille_pleine or (nb_tours >= int(cfg[0][3]))
+    if SESSION['partie_finie'] and (nb_tours < int(cfg[0][3])):
+        terminer_partie(SESSION['CONNEXION'], int(partie[0][0]), int(SESSION['id_equipe_gagnante']))
+        print("Partie terminée.")
     POST.clear()
 
 

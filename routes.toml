@@ -28,6 +28,11 @@ controleur = "controleurs/tour.py"
 template = "templates/tour.html"
 
 [[routes]]
-url ="jouer"
-controleur = "controleurs/jouer.py"
-template = "templates/jouer.html"
+url ="config_avance"
+controleur = "controleurs/config_avance.py"
+template = "templates/config_avance.html"
+
+[[routes]]
+url ="tour_avance"
+controleur = "controleurs/tour_avance.py"
+template = "templates/tour_avance.html"
