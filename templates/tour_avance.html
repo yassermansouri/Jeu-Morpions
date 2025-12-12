@@ -42,7 +42,7 @@
                                 <small>reu: {{ morpion[6] }}</small>
                             </div>
                         </label>
-                        {% if SESSION['nb_joueur_avancee'][0][0] % 2 == 0 and not SESSION['partie_finie']%}
+                        {% if SESSION['nb_joueur_avancee'] % 2 == 0 and not SESSION['partie_finie']%}
                             <input type="radio" id="choix_equipe1_{{ morpion[0] }}" name="choix_equipe1" value="{{ team.id }},{{ morpion[0] }}" hidden onclick="changer_couleur_morpion_selectionnee()">
                         {% endif %}
 
@@ -83,10 +83,10 @@
                                         <img src="/static/img/{{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2] - 1][2] }}" class="placed-morpion-img" alt="{{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2] - 1][0] }}">
                                         <div class="placed-morpion-name">{{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][1] }}</div>
                                         <div class="placed-morpion-stats">
-                                            <small>Vie: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][3] }}</small>
-                                            <small>Atk: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][4] }}</small>
-                                            <small>mana: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][5] }}</small>
-                                            <small>reu: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][6] }}</small>
+                                            <small>Vie: {{ SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][5] }}</small>
+                                            <small>Atk: {{ SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][6] }}</small>
+                                            <small>mana: {{ SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][7] }}</small>
+                                            <small>reu: {{ SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][8] }}</small>
                                         </div>
                                     </div>        
 
@@ -97,25 +97,39 @@
                             <input type="radio" name="case" id="case_{{ i,j }}" value="{{ i,j }}" onchange="this.form.submit()" hidden>
                         {% endif %}
                         {% if (i,j)|string|replace(' ','') in SESSION['cases_occupees_avancee'] %}
-                          {% if teams[SESSION['nb_joueur_avancee'][0][0] % 2]['id'] == SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][3] %}
+                          {% if teams[SESSION['nb_joueur_avancee'] % 2]['id'] == SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][3] %}
                             <div class="action-buttons">
-                              <input type="radio" name="action" id="attaque_gauche_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <input type="radio" name="action" id="attaque_gauche_case_{{ i,j }}" value="attaque_gauche{{ i,j }}" onchange="this.form.submit()" hidden>
                               <label for="attaque_gauche_case_{{ i,j }}" class="action-btn attack">Attaque gauche</label>
-                              <input type="radio" name="action" id="attaque_droite_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <input type="radio" name="action" id="attaque_droite_case_{{ i,j }}" value="attaque_droite{{ i,j }}" onchange="this.form.submit()" hidden>
                               <label for="attaque_droite_case_{{ i,j }}" class="action-btn attack">Attaque droite</label>
-                              <input type="radio" name="action" id="attaque_haut_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <input type="radio" name="action" id="attaque_haut_case_{{ i,j }}" value="attaque_haut{{ i,j }}" onchange="this.form.submit()" hidden>
                               <label for="attaque_haut_case_{{ i,j }}" class="action-btn attack">Attaque haut</label>
-                              <input type="radio" name="action" id="attaque_bas_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <input type="radio" name="action" id="attaque_bas_case_{{ i,j }}" value="attaque_bas{{ i,j }}" onchange="this.form.submit()" hidden>
                               <label for="attaque_bas_case_{{ i,j }}" class="action-btn attack">Attaque bas</label>
-
-                              <input type="radio" name="action" id="boule_case_{{ i,j }}" value="boule{{ i,j }}" onchange="this.form.submit()" hidden>
-                              <label for="boule_case_{{ i,j }}" class="action-btn fire">Boule de feu</label>
-                              
+                                
                               <input type="radio" name="action" id="soin_case_{{ i,j }}" value="soin{{ i,j }}" onchange="this.form.submit()" hidden>
                               <label for="soin_case_{{ i,j }}" class="action-btn heal">Soin</label>
+
+                              <input type="radio" name="action" id="boule_gauche_case_{{ i,j }}" value="boule{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="boule_gauche_case_{{ i,j }}" class="action-btn fire">Boule de feu gauche</label>
+                              <input type="radio" name="action" id="boule_droite_case_{{ i,j }}" value="boule{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="boule_doite_case_{{ i,j }}" class="action-btn fire">Boule de feu droite</label>
+                              <input type="radio" name="action" id="boule_haut_case_{{ i,j }}" value="boule{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="boule_haut_case_{{ i,j }}" class="action-btn fire">Boule de feu haut</label>
+                              <input type="radio" name="action" id="boule_bas_case_{{ i,j }}" value="boule{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="boule_bas_case_{{ i,j }}" class="action-btn fire">Boule de feu bas</label>
                               
-                              <input type="radio" name="action" id="armageddon_case_{{ i,j }}" value="armageddon{{ i,j }}" onchange="this.form.submit()" hidden>
-                              <label for="armageddon_case_{{ i,j }}" class="action-btn doom">Armageddon</label>
+                              
+                              
+                              <input type="radio" name="action" id="armageddon_gauche_case_{{ i,j }}" value="armageddon{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="armageddon_gauche_case_{{ i,j }}" class="action-btn doom">Armageddon gauche</label>
+                              <input type="radio" name="action" id="armageddon_droite_case_{{ i,j }}" value="armageddon{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="armageddon_droite_case_{{ i,j }}" class="action-btn doom">Armageddon droite</label>
+                              <input type="radio" name="action" id="armageddon_haut_case_{{ i,j }}" value="armageddon{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="armageddon_haut_case_{{ i,j }}" class="action-btn doom">Armageddon haut</label>
+                              <input type="radio" name="action" id="armageddon_bas_case_{{ i,j }}" value="armageddon{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="armageddon_bas_case_{{ i,j }}" class="action-btn doom">Armageddon bas</label>
                             </div>                       
                           {% endif %}
                         {% endif %}
@@ -124,7 +138,7 @@
                 {% endfor %}
             {% endfor %}
         </div>
-        <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide.</div>
+        <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide. {{ SESSION['message_action'] }}  {{ SESSION['attacker_cell'] }} {{ SESSION['resultat_attaque'] }}</div>
         <a href="/config_avance" class="btn-submit"> Quitter</a>
     </section>
 
@@ -146,7 +160,7 @@
                             <small>reu: {{ morpion[6] }}</small>
                         </div>
                     </label>
-                    {% if SESSION['nb_joueur_avancee'][0][0] % 2 == 1 and not SESSION['partie_finie']%}
+                    {% if SESSION['nb_joueur_avancee'] % 2 == 1 and not SESSION['partie_finie']%}
                         <input type="radio" id="choix_equipe2_{{ morpion[0] }}" name="choix_equipe2" value="{{ team.id }},{{ morpion[0] }}" hidden onclick="changer_couleur_morpion_selectionnee()">
                     {% endif %}
                 </div>
@@ -172,7 +186,8 @@
         {{ SESSION['liste_des_equipes']['id_equipe' == 3][1] }}
         {{ SESSION['nb_joueur_avancee'] }}
         {{ SESSION['cases_occupees_avancee']}}
-        {{ SESSION['verifier_post']}}
+        {{ SESSION['verifier_post'] }}
+        {{ SESSION['grille_avancee'] }}
 
 
 

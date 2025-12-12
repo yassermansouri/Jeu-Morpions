@@ -62,6 +62,17 @@ CREATE TABLE oppose(
    FOREIGN KEY(id_partie) REFERENCES partie(id_partie)
 );
 
+CREATE TABLE partie_n(
+   grille_taille INT,
+   ligne INT,
+   colonne INT,
+   id_morpion INT,
+   id_equipe INT,
+   etat VARCHAR(50),
+   PRIMARY KEY(grille_taille, ligne, colonne),
+   FOREIGN KEY(id_morpion) REFERENCES morpion(id_morpion),
+   FOREIGN KEY(id_equipe) REFERENCES equipe(id_equipe)
+);
 
 
 
