@@ -24,7 +24,7 @@ h1 {
   flex-wrap: nowrap;
 }
 
-/* Panels des équipes */
+
 .team-panel {
   width: 250px;
   display: flex;
@@ -45,7 +45,7 @@ h1 {
   gap: 10px;
 }
 
-/* Cartes morpions */
+
 .morpion-card {
   border: 2px solid #ddd;
   border-radius: 8px;
@@ -106,7 +106,7 @@ h1 {
   display: block;
 }
 
-/* Panel grille */
+
 .grid-panel {
   flex: 1;
   display: flex;
@@ -120,7 +120,7 @@ h1 {
   color: #333;
 }
 
-/* Grille de jeu */
+
 .game-grid {
   display: grid;
   gap: 15px;
@@ -130,7 +130,7 @@ h1 {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Specific layouts for 3x3 and 4x4 grids */
+
 .game-grid.grid-3x3 {
   grid-template-columns: repeat(3, 160px);
 }
@@ -158,7 +158,7 @@ h1 {
   height: 160px;
 }
 
-/* Smaller cells for 4x4 layout */
+
 .grid-4x4 .grid-cell {
   width: 120px;
   height: 120px;
@@ -206,7 +206,7 @@ h1 {
   line-height: 1.2;
 }
 
-/* Message info */
+
 .message {
   text-align: center;
   padding: 10px 15px;
@@ -233,7 +233,7 @@ h1 {
   text-align: center;
 
 
-  /* Nouveau dégradé compatible avec un thème blanc */
+  
   background: #df5b04;
   color: white;
 
@@ -247,10 +247,10 @@ h1 {
 }
 
 
-/* s'affiche seulement au hover sur la case */
+
 .game-grid label { position: relative; display: block; }
 
-/* conteneur caché par défaut */
+
 .action-buttons {
   display: none;
   position: absolute;
@@ -261,7 +261,7 @@ h1 {
   flex-direction: column;
 }
 
-/* boutons */
+
 .action-btn {
   display: inline-block;
   padding: 6px 8px;
@@ -272,13 +272,13 @@ h1 {
   white-space: nowrap;
 }
 
-/* couleurs */
+
 .action-btn.attack { background: #d9534f; }
 .action-btn.fire   { background: #f0ad4e; }
 .action-btn.heal   { background: #5cb85c; }
 .action-btn.doom   { background: #8b5a2b; }
 
-/* Affiche quand on survole la cellule (ou la zone parent label) */
+
 .game-grid label:hover .action-buttons {
   display: flex;
   background-color: gray;

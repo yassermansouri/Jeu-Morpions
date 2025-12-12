@@ -1,4 +1,4 @@
-/* Reset de base */
+
 * {
   margin: 0;
   padding: 0;
@@ -11,7 +11,7 @@ body {
   color: #333;
 }
 
-/* Header */
+
 header {
   background-color: #e54100;
   color: rgb(31, 2, 2);
@@ -31,7 +31,7 @@ h1 {
   margin: 0;
 }
 
-/* Navigation */
+
 nav {
   background-color: #983500;
   padding: 0;
@@ -58,14 +58,14 @@ nav a:hover {
   background-color: #2c3e50;
 }
 
-/* Main */
+
 main {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
 }
 
-/* debut Section */
+
 .debut {
   background-image: url('../img/pic1.png');
   padding: 40px;
@@ -123,7 +123,7 @@ main {
   background-color: #2980b9;
 }
 
-/* Statistiques */
+
 .statistiques {
   margin-bottom: 40px;
 }
@@ -165,7 +165,7 @@ main {
   color: #e74c3c;
 }
 
-/* Pd */
+
 .pd {
   list-style: none;
   padding: 0;
@@ -185,7 +185,7 @@ main {
   font-weight: bold;
 }
 
-/* Records */
+
 .record-item {
   display: flex;
   align-items: center;
@@ -211,7 +211,7 @@ main {
   color: #2c3e50;
 }
 
-/* Table */
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -236,7 +236,7 @@ tbody tr:hover {
   background-color: #ecf0f1;
 }
 
-/* Règles */
+
 .regles {
   background-color: white;
   padding: 30px;
@@ -257,7 +257,7 @@ tbody tr:hover {
   color: #555;
 }
 
-/* Footer */
+
 footer {
   background-color: #2c3e50;
   color: white;
@@ -272,18 +272,18 @@ footer p {
   font-size: 14px;
 }
 
-/* RESET */
 
 
-/* TITRE DE PAGE */
+
+
 .page-title {
   text-align: center;
-  color: #222;               /* <-- Avant : blanc / maintenant gris foncé */
+  color: #222;               
   font-size: 32px;
   margin-bottom: 30px;
 }
 
-/* LAYOUT PRINCIPAL */
+
 .main-container {
   display: grid;
   grid-template-columns: 400px 1fr;
@@ -302,12 +302,12 @@ footer p {
   align-items: start;
 }
 
-/* ---------------------- */
-/* PANEL GAUCHE           */
-/* ---------------------- */
+
+
+
 
 .left-panel {
-  background: rgba(255, 255, 255, 0.9); /* <-- Avant sombre / maintenant blanc */
+  background: rgba(255, 255, 255, 0.9); 
   padding: 30px;
   border-radius: 20px;
   position: sticky;
@@ -316,21 +316,21 @@ footer p {
 }
 
 .panel-title {
-  color: #333;               /* <-- Avant blanc */
+  color: #333;               
   font-size: 24px;
   font-weight: 600;
   margin-bottom: 25px;
   text-align: center;
 }
 
-/* FORM GROUP */
+
 .form-group {
   margin-bottom: 25px;
 }
 
 .form-group label {
   display: block;
-  color: #333;               /* <-- Avant blanc */
+  color: #333;               
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 10px;
@@ -341,7 +341,7 @@ footer p {
 .form-group select {
   width: 100%;
   padding: 12px;
-  border: 2px solid rgba(0, 0, 0, 0.2);   /* palettes adaptées au blanc */
+  border: 2px solid rgba(0, 0, 0, 0.2);   
   border-radius: 10px;
   background: rgba(255, 255, 255, 1);
   color: #333;
@@ -352,7 +352,7 @@ footer p {
 .form-group input[type="text"]:focus,
 .form-group select:focus {
   outline: none;
-  border-color: #f69f58;       /* compatible avec le site (bleu/violet) */
+  border-color: #f69f58;       
   background: rgba(255, 255, 255, 1);
 }
 
@@ -360,7 +360,7 @@ footer p {
   color: black;
 }
 
-/* INFO SELECTION */
+
 .selection-info {
   background: rgba(255, 215, 0, 0.1);
   border: 2px solid #ffd700;
@@ -375,14 +375,14 @@ footer p {
   text-align: center;
 }
 
-/* ACTIONS */
+
 .form-actions {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-/* -------- BOUTON CRÉER -------- */
+
 .btn-submit {
   width: 100%;
   padding: 15px;
@@ -395,7 +395,7 @@ footer p {
   text-align: center;
 
 
-  /* Nouveau dégradé compatible avec un thème blanc */
+  
   background: linear-gradient(135deg, #ff9a56 0%, #df5b04 100%);
   color: white;
 
@@ -408,16 +408,16 @@ footer p {
   box-shadow: 0 8px 25px rgba(255, 154, 86, 0.45);
 }
 
-/* -------- BOUTON ANNULER SUPPRIMÉ -------- */
-/* (CSS ENTIEREMENT RETIRÉ) */
 
 
-/* ---------------------- */
-/* PANEL DROIT            */
-/* ---------------------- */
+
+
+
+
+
 
 .right-panel {
-  background: rgba(255, 255, 255, 0.85);  /* <-- Avant sombre */
+  background: rgba(255, 255, 255, 0.85);  
   padding: 30px;
   border-radius: 20px;
   min-height: 600px;
@@ -425,33 +425,33 @@ footer p {
 }
 
 .carousel-title {
-  color: #333;                /* <-- Avant blanc */
+  color: #333;                
   font-size: 22px;
   font-weight: 600;
   margin-bottom: 20px;
   text-align: center;
 }
 
-/* ---------------------------------------------------------------- */
-/* ---------------------------------------------------------------- */
-/* CAROUSEL VERTICAL — 3 CARTES VISIBLES — 100% CSS ONLY            */
-/* ---------------------------------------------------------------- */
+
+
+
+
 
 .carousel-wrapper {
-  max-height: 650px;     /* Hauteur du panel */
-  overflow-y: auto;       /* Scroll VERTICAL */
+  max-height: 650px;     
+  overflow-y: auto;       
   overflow-x: hidden;
   padding-right: 10px;
 }
 
 .carousel-wrapper-config {
-  max-height: 230px;     /* Hauteur du panel */
-  overflow-y: auto;       /* Scroll VERTICAL */
+  max-height: 230px;     
+  overflow-y: auto;       
   overflow-x: hidden;
   padding-right: 10px;
 }
 
-/* Scrollbar vertical moderne */
+
 .carousel-wrapper::-webkit-scrollbar {
   width: 10px;
 }
@@ -464,16 +464,16 @@ footer p {
   border-radius: 10px;
 }
 
-/* Conteneur des cartes */
+
 .carousel {
   display: flex;
-  flex-direction: column;   /* ON PASSE EN MODE VERTICAL */
+  flex-direction: column;   
   gap: 20px;
 }
 
 .carousel-config{
   display: flex;
-  flex-direction: column;   /* ON PASSE EN MODE VERTICAL */
+  flex-direction: column;   
   gap: 20px;
 }
 
@@ -487,14 +487,14 @@ footer p {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   transition: 0.3s ease;
 
-  display: flex;                /* AJOUT */
-  flex-direction: row;       /* AJOUT */
-  align-items: space-around;          /* AJOUT */
-  justify-content: center;  /* AJOUT */
+  display: flex;                
+  flex-direction: row;       
+  align-items: space-around;          
+  justify-content: center;  
 }
 
 
-/* Avatar rond */
+
 .avatar {
   width: 110px;
   height: 110px;
@@ -521,13 +521,13 @@ footer p {
 .stats {
   width: 100%;
   display: flex;
-  /* margin-bottom: 12px; */
+  
 }
 
 .stats-config {
   width: 100%;
   display: flex;
-  /* margin-bottom: 12px; */
+  
 }
 
 .stat-row {
@@ -584,7 +584,7 @@ input[type="checkbox"]:checked + .btn-select::after {
 .navigation-hint {
   margin-top: 15px;
   text-align: center;
-  color: #555;    /* <-- Avant blanc */
+  color: #555;    
   font-size: 14px;
 }
 
@@ -600,7 +600,7 @@ input[type="checkbox"]:checked + .btn-select::after {
   flex-direction: row;
 }
 
-/* NAMESPACE: team */
+
 
 .team-panel {
     width: 100%;
@@ -623,7 +623,7 @@ input[type="checkbox"]:checked + .btn-select::after {
     margin-bottom: 20px;
 }
 
-/* Carousel container */
+
 .team-carousel-wrapper {
     overflow-x: auto;
     padding: 10px 0;
@@ -634,7 +634,7 @@ input[type="checkbox"]:checked + .btn-select::after {
     gap: 20px;
 }
 
-/* Card */
+
 .team-card {
     width: 220px;
     background: white;
@@ -655,7 +655,7 @@ input[type="checkbox"]:checked + .btn-select::after {
     font-weight: bold;
 }
 
-/* Delete button */
+
 .team-btn-delete {
     background: #ff5c5c;
     color: white;
