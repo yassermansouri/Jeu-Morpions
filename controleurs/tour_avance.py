@@ -93,7 +93,7 @@ SESSION['couleurMap'] = {
 }
 
 SESSION['liste_des_equipes'] = get_instances(SESSION['CONNEXION'], 'equipe')
-SESSION['nb_joueur_avancee'] = count_occupees_avancee(SESSION['CONNEXION'], grille_taille)
+SESSION['nb_joueur_avancee'] = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
 SESSION['morpion_placee_avancee'] = []
 SESSION['grille_avancee'] = get_grille_avancee(SESSION['CONNEXION'], grille_taille)
 SESSION['morpions'] = get_instances(SESSION['CONNEXION'], 'morpion')
@@ -132,6 +132,8 @@ if SESSION['partie_finie'] and (nb_tours < int(cfg[0][3])):
 
 # Gestion des requêtes POST pour les actions de jeu
 if POST:
+    SESSION['verifier_post']=POST
+
     # Action 1: PLACEMENT d'un morpion
     if 'case' in POST and ('choix_equipe1' in POST or 'choix_equipe2' in POST):
         case_selectionnee = POST['case']
@@ -166,40 +168,46 @@ if POST:
             else:
                 SESSION['message_action'] = "Placement échoué - case non disponible!"
         
-        SESSION['nb_joueur_avancee'] = count_occupees_avancee(SESSION['CONNEXION'], grille_taille)
+        SESSION['nb_joueur_avancee'] = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
         SESSION['cases_occupees_avancee'] = recuperer_cases_occupees_avancee(SESSION['CONNEXION'], grille_taille)
         SESSION['grille_avancee'] = get_grille_avancee(SESSION['CONNEXION'], grille_taille)
+    
         
-    # Action 2: SÉLECTION d'un morpion sur la grille (pour attaque ou sort)
-    elif 'select_morpion' in POST:
-        coord = POST['select_morpion']
-        s = coord.strip('()')
-        ligne = int(s.split(',')[0])
-        colonne = int(s.split(',')[1])
-        
-        # Trouver le morpion à cette position
-        for cell in SESSION['grille_avancee']:
-            if cell[0] == ligne and cell[1] == colonne and cell[4] == 'occupe':
-                SESSION['morpion_selectionne'] = {
-                    'ligne': ligne,
-                    'colonne': colonne,
-                    'id_morpion': cell[2],
-                    'id_equipe': cell[3],
-                    'vie': cell[5],
-                    'attaque': cell[6],
-                    'mana': cell[7],
-                    'reussite': cell[8]
-                }
-                SESSION['message_action'] = f"Morpion sélectionné en ({ligne},{colonne})"
-                break
     
     # Action 3: ATTAQUE
-    elif 'attaque_cible' in POST and SESSION.get('morpion_selectionne'):
-        coord_cible = POST['attaque_cible']
+    elif 'action' in POST and POST['action'][0].startswith('attaque'):
+        coord_cible = POST['action'][0]
         s = coord_cible.strip('()')
-        ligne_cible = int(s.split(',')[0])
-        colonne_cible = int(s.split(',')[1])
-        
+        ligne_cible_s = s.split(',')[0]
+        ligne_cible_t = int(ligne_cible_s[len(ligne_cible_s)-1])
+        colonne_cible_s = s.split(',')[1]
+        colonne_cible_t = int(colonne_cible_s[1])
+        if 'gauche' in POST['action'][0]:
+            ligne_cible = ligne_cible_t
+            colonne_cible = colonne_cible_t - 1
+        elif 'droite' in POST['action'][0]:
+            ligne_cible = ligne_cible_t
+            colonne_cible = colonne_cible_t + 1
+        elif 'haut' in POST['action'][0]:
+            ligne_cible = ligne_cible_t - 1
+            colonne_cible = colonne_cible_t
+        elif 'bas' in POST['action'][0]:
+            ligne_cible = ligne_cible_t + 1
+            colonne_cible = colonne_cible_t
+        idx_att = int(ligne_cible_t * grille_taille + colonne_cible_t)
+        attacker_cell = SESSION['grille_avancee'][idx_att]
+        SESSION['attacker_cell'] = idx_att
+        SESSION['morpion_selectionne'] = {
+            'ligne': ligne_cible_t,
+            'colonne': colonne_cible_t,
+            'id_morpion': attacker_cell[2],
+            'id_equipe': attacker_cell[3],
+            'vie': attacker_cell[5],
+            'attaque': attacker_cell[6],
+            'mana': attacker_cell[7],
+            'reussite': attacker_cell[8]
+        }
+
         morpion_sel = SESSION['morpion_selectionne']
         succes, message = attaquer_morpion(
             SESSION['CONNEXION'], grille_taille,
@@ -207,33 +215,75 @@ if POST:
             ligne_cible, colonne_cible,
             last_partie_id
         )
-        
-        SESSION['message_action'] = message
+        ajouter_journal(SESSION['CONNEXION'], last_partie_id, 
+                        f"Attaque d'un morpion par équipe {morpion_sel['id_equipe']} de ({morpion_sel['ligne']}, {morpion_sel['colonne']}) vers ({ligne_cible}, {colonne_cible})")
+        SESSION['message_action'] = f"Attaque lancée sur la case ({ligne_cible}, {colonne_cible})"
+        SESSION['resultat_attaque'] = message
         SESSION['morpion_selectionne'] = None
         SESSION['grille_avancee'] = get_grille_avancee(SESSION['CONNEXION'], grille_taille)
         SESSION['cases_occupees_avancee'] = recuperer_cases_occupees_avancee(SESSION['CONNEXION'], grille_taille)
     
-    # Action 4: SÉLECTION d'un sort
-    elif 'select_sort' in POST:
-        SESSION['sort_selectionne'] = POST['select_sort']
-        SESSION['message_action'] = f"Sort '{SESSION['sort_selectionne']}' sélectionné - choisissez une cible"
-    
+  
     # Action 5: LANCER un sort
-    elif 'sort_cible' in POST and SESSION.get('morpion_selectionne') and SESSION.get('sort_selectionne'):
-        coord_cible = POST['sort_cible']
-        s = coord_cible.strip('()')
-        ligne_cible = int(s.split(',')[0])
-        colonne_cible = int(s.split(',')[1])
+    elif 'action' in POST and (POST['action'][0].startswith('boule') or POST['action'][0].startswith('soin') or POST['action'][0].startswith('armageddon')):
+
+        if POST['action'][0].startswith('boule'):
+            type = 'boule_feu'
+        elif POST['action'][0].startswith('soin'):
+            type = 'soin'
+        elif POST['action'][0].startswith('armageddon'):
+            type = 'armageddon'
         
+        coord_cible = POST['action'][0]
+        s = coord_cible.strip('()')
+        ligne_cible_s = s.split(',')[0]
+        ligne_cible_t = int(ligne_cible_s[len(ligne_cible_s)-1])
+        colonne_cible_s = s.split(',')[1]
+        colonne_cible_t = int(colonne_cible_s[1])
+        if 'soin' in POST['action'][0]:
+            ligne_cible = ligne_cible_t
+            colonne_cible = colonne_cible_t
+        else:
+            if 'gauche' in POST['action'][0]:
+                ligne_cible = ligne_cible_t
+                colonne_cible = colonne_cible_t - 1
+            elif 'droite' in POST['action'][0]:
+                ligne_cible = ligne_cible_t
+                colonne_cible = colonne_cible_t + 1
+            elif 'haut' in POST['action'][0]:
+                ligne_cible = ligne_cible_t - 1
+                colonne_cible = colonne_cible_t
+            elif 'bas' in POST['action'][0]:
+                ligne_cible = ligne_cible_t + 1
+                colonne_cible = colonne_cible_t
+            else:
+                ligne_cible = ligne_cible_t
+                colonne_cible = colonne_cible_t
+
+
+        idx_att = int(ligne_cible_t * grille_taille + colonne_cible_t)
+        attacker_cell = SESSION['grille_avancee'][idx_att]
+        SESSION['attacker_cell'] = idx_att
+        SESSION['morpion_selectionne'] = {
+            'ligne': ligne_cible_t,
+            'colonne': colonne_cible_t,
+            'id_morpion': attacker_cell[2],
+            'id_equipe': attacker_cell[3],
+            'vie': attacker_cell[5],
+            'attaque': attacker_cell[6],
+            'mana': attacker_cell[7],
+            'reussite': attacker_cell[8]
+        }
+
         morpion_sel = SESSION['morpion_selectionne']
         succes, message = lancer_sort(
             SESSION['CONNEXION'], grille_taille,
             morpion_sel['ligne'], morpion_sel['colonne'],
             ligne_cible, colonne_cible,
-            SESSION['sort_selectionne'],
-            last_partie_id
+            type, last_partie_id
         )
-        
+        ajouter_journal(SESSION['CONNEXION'], last_partie_id, 
+                        f"Lancement d'un sort '{type}' par équipe {morpion_sel['id_equipe']} de ({morpion_sel['ligne']}, {morpion_sel['colonne']}) vers ({ligne_cible}, {colonne_cible})")
         SESSION['message_action'] = message
         SESSION['morpion_selectionne'] = None
         SESSION['sort_selectionne'] = None
@@ -241,6 +291,8 @@ if POST:
         SESSION['cases_occupees_avancee'] = recuperer_cases_occupees_avancee(SESSION['CONNEXION'], grille_taille)
     
     # Mise à jour de la grille après chaque action
+    SESSION['nb_joueur_avancee'] = get_tour_actuel(SESSION['CONNEXION'], int(partie[0][0]))
+
     if SESSION['grille_avancee']:
         for cell in SESSION['grille_avancee']:
             id_morpion_grille = cell[2]
@@ -251,7 +303,7 @@ if POST:
                     if team['id'] == id_equipe_grille:
                         team['morpions'] = [m for m in team['morpions'] if m[0] != id_morpion_grille]
                         break
-    
+    SESSION['grille_avancee'] = get_grille_avancee(SESSION['CONNEXION'], grille_taille)
     # Vérifier les conditions de victoire après chaque action
     SESSION['eq_gagne'], SESSION['id_equipe_gagnante'] = verifier_victoire_avancee(SESSION['CONNEXION'], grille_taille, grille_taille)
     grille_pleine = verifier_grille_pleine_avancee(SESSION['CONNEXION'], grille_taille)
@@ -262,6 +314,4 @@ if POST:
         terminer_partie(SESSION['CONNEXION'], int(partie[0][0]), int(SESSION['id_equipe_gagnante']))
         print("Partie avancée terminée.")
 
-    SESSION['verifier_post']= POST
     
-    POST.clear()
