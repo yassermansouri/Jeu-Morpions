@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morpion Game</title>
+  <link rel="stylesheet" href="/static/css/style1.css">
+</head>
+<body>
+
+
+<main>
+    {% if SESSION['eq_gagne'] %}
+        {% for equipe in SESSION['liste_des_equipes'] %}
+            {% if equipe[0] == SESSION['id_equipe_gagnante'] %}
+                <div class="message info" id="info" style="background-color: green; color: white;">L'équipe {{ equipe[1] }} a gagné!</div><br><br><br>
+            {% endif %}
+        {% endfor %}
+    {% elif SESSION['partie_finie'] %}
+        <div class="message info" id="info" style="background-color: orange; color: white;">La partie est terminée en match nul!</div><br><br><br>
+    {% endif %}
+
+    <form id="etat_courant" method="post" autocomplete="off">        
+    <div class="game-container">
+
+    {% set teams = tour_teams if (tour_teams is defined) else (SESSION.get('tour_teams') if (SESSION is defined) else []) %}
+
+    <aside class="team-panel left">
+        {% if teams and teams|length >= 1 %}
+            {% set team = teams[0] %}
+            <h2 style="color: {{ SESSION['couleurMap'][teams[0]['couleur']] }};">{{ team.nom }} (Équipe 1)</h2>
+            <div class="morpion-chocolat">
+                {% for morpion in team.morpions %}
+                    <div class="morpion-card" id="morpion-card-{{ morpion[0] }}" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
+                        <label for="choix_equipe1_{{ morpion[0] }}">
+                            <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
+                            <div class="name">{{ morpion[1] }}</div>
+                            <div class="stats">
+                                <small>Vie: {{ morpion[3] }}</small>
+                                <small>Atk: {{ morpion[4] }}</small>
+                                <small>mana: {{ morpion[5] }}</small>
+                                <small>reu: {{ morpion[6] }}</small>
+                            </div>
+                        </label>
+                        {% if SESSION['nb_joueur_avancee'][0][0] % 2 == 0 and not SESSION['partie_finie']%}
+                            <input type="radio" id="choix_equipe1_{{ morpion[0] }}" name="choix_equipe1" value="{{ team.id }},{{ morpion[0] }}" hidden onclick="changer_couleur_morpion_selectionnee()">
+                        {% endif %}
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Aucune équipe 1 disponible.</p>
+        {% endif %}
+    </aside>
+
+    <section class="grid-panel">
+        <h2>Grille de jeu</h2>
+        {% set grid_size = last_partie_grid if (last_partie_grid is defined) else (SESSION.get('last_partie_grid') if (SESSION is defined) else 9) %}
+        {% if grid_size == 9 %}
+            {% set grid_class = 'grid-3x3' %}
+            {% set cells = 9 %}
+            {% set cells_i = 3 %}
+            {% set cells_j = 3 %}
+        {% else %}
+            {% set grid_class = 'grid-4x4' %}
+            {% set cells = 16 %}
+            {% set cells_i = 4 %}
+            {% set cells_j = 4 %}
+        {% endif %}
+
+        <div class="game-grid {{ grid_class }}" id="gameGrid">
+            {% for i in range(cells_i) %}
+                {% for j in range(cells_j) %}
+                    <label for="case_{{ i,j }}">
+                        <div class="grid-cell" data-index="{{ i,j }}">
+                                {% if (i,j)|string|replace(' ','') in SESSION['cases_occupees_avancee'] %}
+                                    {% if teams[0]['id'] == SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][3] %}
+                                    <div class="placed-morpion-container" style="background-color: {{ SESSION['couleurMap'][teams[0]['couleur']] }};">
+                                    {% else %}
+                                    <div class="placed-morpion-container" style="background-color: {{ SESSION['couleurMap'][teams[1]['couleur']] }};">
+                                    {% endif %}
+                                        <img src="/static/img/{{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2] - 1][2] }}" class="placed-morpion-img" alt="{{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2] - 1][0] }}">
+                                        <div class="placed-morpion-name">{{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][1] }}</div>
+                                        <div class="placed-morpion-stats">
+                                            <small>Vie: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][3] }}</small>
+                                            <small>Atk: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][4] }}</small>
+                                            <small>mana: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][5] }}</small>
+                                            <small>reu: {{ SESSION['morpions'][SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][2]-1][6] }}</small>
+                                        </div>
+                                    </div>        
+
+                                {% endif %}
+        
+                              </div>
+                        {% if not SESSION['partie_finie'] %}
+                            <input type="radio" name="case" id="case_{{ i,j }}" value="{{ i,j }}" onchange="this.form.submit()" hidden>
+                        {% endif %}
+                        {% if (i,j)|string|replace(' ','') in SESSION['cases_occupees_avancee'] %}
+                          {% if teams[SESSION['nb_joueur_avancee'][0][0] % 2]['id'] == SESSION['grille_avancee'][i * SESSION['taille_grille'] + j][3] %}
+                            <div class="action-buttons">
+                              <input type="radio" name="action" id="attaque_gauche_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="attaque_gauche_case_{{ i,j }}" class="action-btn attack">Attaque gauche</label>
+                              <input type="radio" name="action" id="attaque_droite_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="attaque_droite_case_{{ i,j }}" class="action-btn attack">Attaque droite</label>
+                              <input type="radio" name="action" id="attaque_haut_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="attaque_haut_case_{{ i,j }}" class="action-btn attack">Attaque haut</label>
+                              <input type="radio" name="action" id="attaque_bas_case_{{ i,j }}" value="attaque{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="attaque_bas_case_{{ i,j }}" class="action-btn attack">Attaque bas</label>
+
+                              <input type="radio" name="action" id="boule_case_{{ i,j }}" value="boule{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="boule_case_{{ i,j }}" class="action-btn fire">Boule de feu</label>
+                              
+                              <input type="radio" name="action" id="soin_case_{{ i,j }}" value="soin{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="soin_case_{{ i,j }}" class="action-btn heal">Soin</label>
+                              
+                              <input type="radio" name="action" id="armageddon_case_{{ i,j }}" value="armageddon{{ i,j }}" onchange="this.form.submit()" hidden>
+                              <label for="armageddon_case_{{ i,j }}" class="action-btn doom">Armageddon</label>
+                            </div>                       
+                          {% endif %}
+                        {% endif %}
+                    </label>
+                    
+                {% endfor %}
+            {% endfor %}
+        </div>
+        <div class="message info" id="info">Cliquez sur un morpion pour le sélectionner, puis cliquez sur une case vide.</div>
+        <a href="/config_avance" class="btn-submit"> Quitter</a>
+    </section>
+
+
+    <aside class="team-panel right">
+        {% if teams and teams|length >= 2 %}
+            {% set team = teams[1] %}
+            <h2 style="color: {{ SESSION['couleurMap'][teams[1]['couleur']] }};">{{ team.nom }} (Équipe 2)</h2>
+            <div class="morpion-chocolat">
+                {% for morpion in team.morpions %}
+                <div class="morpion-card" data-id="{{ morpion[0] }}" data-img="{{ morpion[2] }}" data-name="{{ morpion[1] }}" data-couleur="{{ team.couleur }}" data-vie="{{ morpion[3] }}" data-atk="{{ morpion[4] }}" data-mana="{{ morpion[5] }}" data-reu="{{ morpion[6] }}">
+                    <label for="choix_equipe2_{{ morpion[0] }}">
+                        <div class="avatar"><img src="/static/img/{{ morpion[2] }}" alt="{{ morpion[1] }}"></div>
+                        <div class="name">{{ morpion[1] }}</div>
+                        <div class="stats">
+                            <small>Vie: {{ morpion[3] }}</small>
+                            <small>Atk: {{ morpion[4] }}</small>
+                            <small>mana: {{ morpion[5] }}</small>
+                            <small>reu: {{ morpion[6] }}</small>
+                        </div>
+                    </label>
+                    {% if SESSION['nb_joueur_avancee'][0][0] % 2 == 1 and not SESSION['partie_finie']%}
+                        <input type="radio" id="choix_equipe2_{{ morpion[0] }}" name="choix_equipe2" value="{{ team.id }},{{ morpion[0] }}" hidden onclick="changer_couleur_morpion_selectionnee()">
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Aucune équipe 2 disponible.</p>
+        {% endif %}
+    </aside>
+
+</div>
+
+    </form>
+    <p>
+        {{ SESSION['essaie'] }}
+        {{ SESSION['morpion_placee'] }}
+        {{ SESSION['test_morpion_placee'] }}
+        {{ SESSION['id_morpion_placee'] }}
+        {{ SESSION['id_equipe_placee'] }}
+        {{ SESSION['grille_avancee'] }}
+
+        {{ SESSION['test_morpion_placee']}}
+        {{ SESSION['liste_des_equipes']['id_equipe' == 3][1] }}
+        {{ SESSION['nb_joueur_avancee'] }}
+        {{ SESSION['cases_occupees_avancee']}}
+        {{ SESSION['verifier_post']}}
+
+
+
+    </p>
+</main>
+
+<script>
+    function changer_couleur_morpion_selectionnee(){
+        document.getElementsByName('choix_equipe1').forEach(function(radio) {
+            if (radio.checked)
+                radio.parentElement.style.borderColor = '#2196F3';
+            else{
+                radio.parentElement.style.borderColor = '';
+            }
+        });
+        document.getElementsByName('choix_equipe2').forEach(function(radio) {
+            if (radio.checked)
+                radio.parentElement.style.borderColor = '#2196F3';
+            else{
+                radio.parentElement.style.borderColor = '';
+            }
+        });
+    }
+
+</script>
+</body>

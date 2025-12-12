@@ -8,10 +8,8 @@
     <form method="post">
         <div id="trois-forms">
             <div class="main-container-config">
-                <!-- PANEL GAUCHE -->
                 <div class="left-panel">
                     <h2 class="panel-title">Choisir équipe 1</h2>
-                     <!-- Nom -->
                     <div class="right-panel" style="min-height: 200px">
                     <div class="carousel-wrapper-config">
                         <div class="carousel-config">
@@ -30,14 +28,12 @@
             </div>
 
             <div class="main-container-config">
-            <!-- PANEL GAUCHE -->
                 <div class="left-panel">
                     <h2 class="panel-title">Configurer la partie:</h2>
                     {% if SESSION.get('message_config') %}
                         <p>{{ SESSION['message_config'] }}</p>
                     {% endif %}
 
-                    <!-- Nom -->
                      <div class="form-group">
                         <label for="taille">Taille de la Grille :</label>
                         <select id="taille" name="taille" required>
@@ -64,7 +60,6 @@
             <div class="main-container-config">
                 <div class="left-panel">
                     <h2 class="panel-title">Choisir équipe 2</h2>
-                     <!-- Nom -->
                     <div class="right-panel" style="min-height: 200px">
                     <div class="carousel-wrapper-config">
                         <div class="carousel-config">

@@ -245,3 +245,42 @@ h1 {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(255, 154, 86, 0.45);
 }
+
+
+/* s'affiche seulement au hover sur la case */
+.game-grid label { position: relative; display: block; }
+
+/* conteneur caché par défaut */
+.action-buttons {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 20;
+  gap: 6px;
+  flex-direction: column;
+}
+
+/* boutons */
+.action-btn {
+  display: inline-block;
+  padding: 6px 8px;
+  color: #fff;
+  font-size: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* couleurs */
+.action-btn.attack { background: #d9534f; }
+.action-btn.fire   { background: #f0ad4e; }
+.action-btn.heal   { background: #5cb85c; }
+.action-btn.doom   { background: #8b5a2b; }
+
+/* Affiche quand on survole la cellule (ou la zone parent label) */
+.game-grid label:hover .action-buttons {
+  display: flex;
+  background-color: gray;
+  border-radius: 5%;
+}
